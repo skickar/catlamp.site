@@ -264,6 +264,20 @@
     } catch (e) { flog('!! ' + e.message); setFlashing(false); }
   }
 
+  // esptool's ESP32-S3 "boot the app" recipe (RTC_CNTL base 0x60008000): clear the
+  // FORCE_DOWNLOAD_BOOT latch, then arm the RTC watchdog to reset the chip. Native-USB S3
+  // boards don't reliably boot from a plain RTS hard reset (the latch survives), which left
+  // the firmware in download mode after flashing -> the rename step then talked to a dead
+  // port. writeReg(addr,value) writes the whole register (mask defaults to all-ones), so
+  // OPTION1 -> 0 clears the latch. Bench-proven on the puck (== `write-mem 0x6000812c 0`).
+  async function s3ResetToApp(loader) {
+    await loader.writeReg(0x6000812c, 0);          // RTC_CNTL_OPTION1: clear FORCE_DOWNLOAD_BOOT
+    await loader.writeReg(0x600080b0, 0x50d83aa1); // RTC_CNTL_WDTWPROTECT: unlock
+    await loader.writeReg(0x6000809c, 2000);       // RTC_CNTL_WDTCONFIG1: stage-0 timeout
+    await loader.writeReg(0x60008098, ((1 << 31) | (5 << 28) | (1 << 8) | 2) >>> 0); // WDTCONFIG0: arm chip reset
+    await loader.writeReg(0x600080b0, 0);          // RTC_CNTL_WDTWPROTECT: lock
+  }
+
   async function flashBytes(buf, name, addr, erase) {
     var T = window.esptooljs;
     if (!T || !T.ESPLoader) throw new Error('esptool-js not loaded yet: retry in a moment');
@@ -287,10 +301,20 @@
         reportProgress: function (idx, written, total) { setProgress(Math.round(written / total * 100)); }
       });
       flog('   write complete: resetting');
+      var booted = false;
       try {
-        if (typeof loader.hardReset === 'function') await loader.hardReset();
-        else if (transport.setRTS) { await transport.setRTS(true); await new Promise(function (r) { setTimeout(r, 100); }); await transport.setRTS(false); }
-      } catch (_) { flog('   auto-reset skipped: unplug and replug the Sheen to boot'); }
+        await s3ResetToApp(loader);                 // reliable boot on native-USB S3
+        booted = true;
+        flog('   reset to app (S3 watchdog)');
+      } catch (e) {
+        flog('   S3 watchdog reset failed (' + ((e && e.message) || e) + '); trying RTS hard reset');
+      }
+      if (!booted) {
+        try {
+          if (typeof loader.hardReset === 'function') await loader.hardReset();
+          else if (transport.setRTS) { await transport.setRTS(true); await new Promise(function (r) { setTimeout(r, 100); }); await transport.setRTS(false); }
+        } catch (_) { flog('   auto-reset skipped: unplug and replug the Sheen to boot'); }
+      }
       if (apRenameArmed) {
         flog(':: done. the Sheen is rebooting — leave it plugged in and name its Wi-Fi below.');
         showApRename();
@@ -358,9 +382,12 @@
       if (ok) {
         apStatus('done! your lamp is rebooting as Wi-Fi "' + ssid + '" (password wled1234).');
         flog('   ok: lamp confirmed. look for "' + ssid + '" in your Wi-Fi list.');
+      } else if (ready) {
+        apStatus('sent to the lamp. it should reboot as Wi-Fi "' + ssid + '" (password wled1234). if you do not see it in ~15s, click Set Wi-Fi name again.');
+        flog('   sent (no success line seen): check your Wi-Fi list for "' + ssid + '".');
       } else {
-        apStatus('sent. the lamp should reboot as Wi-Fi "' + ssid + '" (password wled1234). if you do not see it, reconnect and try again.');
-        flog('   sent (no confirmation line): check your Wi-Fi list for "' + ssid + '".');
+        apStatus('couldn\u2019t reach the lamp over serial. Pick the rebooted Sheen\u2019s port (not another device), then click Set Wi-Fi name again.');
+        flog('   no reply from the lamp: wrong port, or it did not boot. retry Set Wi-Fi name.');
       }
     } catch (e) {
       apStatus('!! ' + e.message);
