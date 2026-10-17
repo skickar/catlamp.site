@@ -10,6 +10,7 @@
   var selId = null;
   var selBuild = 0;
   var flashing = false;
+  var apRenameArmed = false;   // set true after flashing a build whose manifest has apRename:true
   var termText = '// console idle: flash a build, or connect the serial monitor\n// one client per port: flashing and the monitor share the connection';
   var serOn = false;
   var serPort = null, serReader = null, serReading = false;
@@ -226,6 +227,7 @@
       if (!authed) { flog('!! flash cancelled: authorization not confirmed'); return; }
       flog('   authorization confirmed by user: proceeding');
     }
+    apRenameArmed = !!(gs && gs.apRename);   // offer the Wi-Fi-naming step after this flash
     if (!navigator.serial) { flog('!! Web Serial not available: use Chrome, Edge or recent Firefox over HTTPS'); return; }
     setFlashing(true); setProgress(-1);
     try {
@@ -253,6 +255,7 @@
     var file = ev.target.files && ev.target.files[0];
     ev.target.value = '';
     if (!file || flashing) return;
+    apRenameArmed = false;
     if (!navigator.serial) { flog('!! Web Serial not available: use Chrome, Edge or recent Firefox over HTTPS'); return; }
     setFlashing(true); setProgress(-1);
     try {
@@ -288,10 +291,87 @@
         if (typeof loader.hardReset === 'function') await loader.hardReset();
         else if (transport.setRTS) { await transport.setRTS(true); await new Promise(function (r) { setTimeout(r, 100); }); await transport.setRTS(false); }
       } catch (_) { flog('   auto-reset skipped: unplug and replug the Sheen to boot'); }
-      flog(':: done. unplug and replug the Sheen and it will boot. purr.');
+      if (apRenameArmed) {
+        flog(':: done. the Sheen is rebooting — leave it plugged in and name its Wi-Fi below.');
+        showApRename();
+      } else {
+        flog(':: done. unplug and replug the Sheen and it will boot. purr.');
+      }
     } finally {
       try { await transport.disconnect(); } catch (_) {}
       setFlashing(false);
+    }
+  }
+
+  // --- name your lamp (set the soft-AP SSID over serial, post-flash) ---------
+  // WLEDkitty's serial JSON API accepts {"cfg":{...}} (a Retia patch mirroring the
+  // HTTP /json/cfg). We set ap.ssid + reboot so students can tell their lamp apart in
+  // the Wi-Fi list by a name they choose, instead of the default WLED-<mac>.
+  function sanitizeSsid(v) { return (v || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 32); }
+  function apStatus(msg) { var st = $('ap-status'); if (st) st.textContent = msg; }
+  function apSleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function showApRename() {
+    var box = $('ap-rename'); if (!box) return;
+    box.style.display = 'block';
+    apStatus('');
+    var inp = $('ap-name'); if (inp) { try { inp.focus(); } catch (_) {} }
+    try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+  }
+
+  async function setApName() {
+    var ssid = sanitizeSsid($('ap-name') ? $('ap-name').value : '');
+    if (!ssid) { apStatus('!! enter a name first (1-32 characters).'); return; }
+    if (!navigator.serial) { apStatus('!! Web Serial not available: use Chrome, Edge or recent Firefox.'); return; }
+    var btn = $('btn-ap-set'); if (btn) btn.disabled = true;
+
+    var port = null, reader = null, writer = null, buf = '', reading = true;
+    var dec = new TextDecoder(), enc = new TextEncoder();
+    function waitFor(re, ms) {
+      var t0 = Date.now();
+      return (async function () { while (Date.now() - t0 < ms) { if (re.test(buf)) return true; await apSleep(80); } return false; })();
+    }
+    try {
+      apStatus('pick your lamp again in the browser dialog (it just rebooted)...');
+      flog('$ naming your lamp: pick the Sheen in the serial dialog');
+      port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      reader = port.readable.getReader();
+      writer = port.writable.getWriter();
+      (async function () { try { while (reading) { var r = await reader.read(); if (r.done) break; if (r.value) buf += dec.decode(r.value, { stream: true }); } } catch (_) {} })();
+
+      // WLED answers a single 'v' with "WLED <version>". Retry while it finishes booting.
+      apStatus('waiting for the lamp to finish booting...');
+      var ready = false;
+      for (var i = 0; i < 16 && !ready; i++) {
+        try { await writer.write(enc.encode('v\n')); } catch (_) {}
+        ready = await waitFor(/WLED/i, 600);
+      }
+      if (ready) flog('   lamp is up: ' + (buf.match(/WLED[^\r\n]*/i) || ['WLED'])[0]);
+      else flog('   no serial reply (some builds are silent): sending anyway');
+
+      buf = '';
+      var cmd = JSON.stringify({ cfg: { ap: { ssid: ssid }, rb: true } }) + '\n';
+      flog('$ set Wi-Fi name -> "' + ssid + '" and reboot');
+      await writer.write(enc.encode(cmd));
+      var ok = await waitFor(/success/i, 2500);
+
+      if (ok) {
+        apStatus('done! your lamp is rebooting as Wi-Fi "' + ssid + '" (password wled1234).');
+        flog('   ok: lamp confirmed. look for "' + ssid + '" in your Wi-Fi list.');
+      } else {
+        apStatus('sent. the lamp should reboot as Wi-Fi "' + ssid + '" (password wled1234). if you do not see it, reconnect and try again.');
+        flog('   sent (no confirmation line): check your Wi-Fi list for "' + ssid + '".');
+      }
+    } catch (e) {
+      apStatus('!! ' + e.message);
+      flog('!! name-your-lamp: ' + e.message);
+    } finally {
+      reading = false;
+      try { if (reader) await reader.cancel(); } catch (_) {}
+      try { if (reader) reader.releaseLock(); } catch (_) {}
+      try { if (writer) writer.releaseLock(); } catch (_) {}
+      try { if (port) await port.close(); } catch (_) {}
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -425,6 +505,9 @@
     });
     $('btn-local').addEventListener('click', function () { $('fw-file').click(); });
     $('fw-file').addEventListener('change', flashLocal);
+    var _apSet = $('btn-ap-set'); if (_apSet) _apSet.addEventListener('click', setApName);
+    var _apSkip = $('btn-ap-skip'); if (_apSkip) _apSkip.addEventListener('click', function () { var b = $('ap-rename'); if (b) b.style.display = 'none'; });
+    var _apIn = $('ap-name'); if (_apIn) _apIn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') setApName(); });
     $('btn-ser').addEventListener('click', function () { serOn ? serDisconnect() : serConnect(); });
     $('btn-ser-clear').addEventListener('click', function () { termText = ''; $('console-log').textContent = ''; });
     $('btn-ser-send').addEventListener('click', serSendLine);

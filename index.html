@@ -140,6 +140,16 @@
             <button id="btn-local" class="btn-outline" style="background:transparent; font-size:14px; padding:13px 22px; border-radius:10px; cursor:pointer;">[ FLASH CUSTOM .BIN ]</button>
             <input type="file" accept=".bin" id="fw-file" style="display:none;">
           </div>
+          <div id="ap-rename" style="display:none; border:2px solid #00a35f; border-radius:12px; padding:16px 18px; background:#fff;">
+            <div style="font-weight:800; font-size:15px; color:#14181b; margin-bottom:4px;">✓ Flashed — now name your cat’s Wi-Fi</div>
+            <div style="font-size:13px; color:#555; line-height:1.55; margin-bottom:12px;">Give this lamp a Wi-Fi name your students will recognise, like <em>Table-3</em> or <em>Mittens</em>. We set it over serial and reboot the lamp, so it shows up under that name instead of the cryptic <span style="font-family:'IBM Plex Mono',monospace;">WLED-xxxxxx</span>. The password stays <span style="font-family:'IBM Plex Mono',monospace;">wled1234</span>.</div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <input id="ap-name" maxlength="32" placeholder="Table-3" style="flex:1; min-width:170px; background:#fbf9f3; border:1px solid #d5cfc0; border-radius:9px; padding:12px 14px; font-family:'IBM Plex Mono',monospace; font-size:14px; color:#14181b;">
+              <button id="btn-ap-set" class="btn-dark" style="border:none; font-size:14px; padding:13px 22px; border-radius:10px; cursor:pointer;">[ SET WI-FI NAME ]</button>
+              <button id="btn-ap-skip" class="btn-ghost" style="background:transparent; font-size:13px; padding:11px 16px; border-radius:9px; cursor:pointer;">skip</button>
+            </div>
+            <div id="ap-status" style="font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#98a09a; margin-top:10px; line-height:1.6;"></div>
+          </div>
           <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#98a09a; line-height:1.7;">stuck? hold the <span style="color:#14181b; font-weight:600;">BOOT</span> button while you plug in USB, then release: that forces download mode. hit CONNECT again.<br>bins mirrored from <a href="https://scriptkitty.sh" target="_blank" rel="noopener">scriptkitty.sh</a>; each is verified against its hash before writing.</div>
         </div>
         <div style="display:grid; gap:14px; align-content:start;">
