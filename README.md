@@ -19,8 +19,8 @@ Static site, no build step, served from the repo root via GitHub Pages. Sibling 
 
 ## Firmware
 
-Ten builds for the puck: WLEDkitty, Newsheen Radio (+ offline atlas), Meshtastic, MeshCore
-(Bluetooth + USB), Reticulum RNode, and three dual-use tools — Motoko, Bit Pirate, and the
+Twelve builds for the puck: WLEDkitty, Newsheen Radio (+ offline atlas), Meshtastic, MeshCore
+(Bluetooth + USB), Reticulum RNode, Reticulous, CircuitPython, and three dual-use tools — Motoko, Bit Pirate, and the
 Bad Nugget BadUSB — which are labeled by capability and require an authorization confirmation
 before flashing. Sources live under [github.com/RetiaLLC](https://github.com/RetiaLLC).
 
