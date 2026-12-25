@@ -11,6 +11,8 @@
   var selBuild = 0;
   var flashing = false;
   var apRenameArmed = false;   // set true after flashing a build whose manifest has apRename:true
+  var setupNet = null;         // the flashed firmware's manifest setupNet {prefix, match, help}, or null
+  var lastMac = '';            // MAC esptool read from the board during this flash
   var termText = '// console idle: flash a build, or connect the serial monitor\n// one client per port: flashing and the monitor share the connection';
   var serOn = false;
   var serPort = null, serReader = null, serReading = false;
@@ -228,6 +230,8 @@
       flog('   authorization confirmed by user: proceeding');
     }
     apRenameArmed = !!(gs && gs.apRename);   // offer the Wi-Fi-naming step after this flash
+    setupNet = (gs && gs.setupNet) || null;  // show this board's own setup network after this flash
+    hideSetupNet();
     if (!navigator.serial) { flog('!! Web Serial not available: use Chrome, Edge or recent Firefox over HTTPS'); return; }
     setFlashing(true); setProgress(-1);
     try {
@@ -256,6 +260,8 @@
     ev.target.value = '';
     if (!file || flashing) return;
     apRenameArmed = false;
+    setupNet = setupNetForFile(file.name);
+    hideSetupNet();
     if (!navigator.serial) { flog('!! Web Serial not available: use Chrome, Edge or recent Firefox over HTTPS'); return; }
     setFlashing(true); setProgress(-1);
     try {
@@ -287,12 +293,18 @@
     flog('$ requesting serial port… pick the Sheen in the browser dialog');
     var port = await navigator.serial.requestPort();
     var transport = new T.Transport(port, true);
+    lastMac = '';
     try {
-      var term = { clean: function () {}, writeLine: function (l) { flog('   ' + l); }, write: function () {} };
+      var term = { clean: function () {}, writeLine: function (l) {
+        var m = /^MAC:\s*([0-9a-f]{2}(?::[0-9a-f]{2}){5})\s*$/i.exec(l || '');
+        if (m) lastMac = m[1];
+        flog('   ' + l);
+      }, write: function () {} };
       var loader = new T.ESPLoader({ transport: transport, baudrate: 460800, terminal: term });
       flog('$ esptool connect --baud 460800');
       var chip = await loader.main();
       flog('   detected: ' + chip);
+      if (setupNet && !lastMac) { try { lastMac = await loader.chip.readMac(loader); } catch (_) {} }
       if (erase) flog('   erase-all first (clears any saved Wi-Fi / config)');
       flog('$ write-flash 0x' + addr.toString(16) + ' ' + name);
       await loader.writeFlash({
@@ -315,9 +327,13 @@
           else if (transport.setRTS) { await transport.setRTS(true); await new Promise(function (r) { setTimeout(r, 100); }); await transport.setRTS(false); }
         } catch (_) { flog('   auto-reset skipped: unplug and replug the Sheen to boot'); }
       }
+      var netName = setupNet ? setupNetName(setupNet.prefix, lastMac) : '';
       if (apRenameArmed) {
         flog(':: done. the Sheen is rebooting — leave it plugged in and name its Wi-Fi below.');
         showApRename();
+      } else if (netName) {
+        flog(':: done. this Sheen\'s own Wi-Fi network is ' + netName + '. unplug and replug the Sheen and it will boot. purr.');
+        showSetupNet(netName, setupNet.help);
       } else {
         flog(':: done. unplug and replug the Sheen and it will boot. purr.');
       }
@@ -325,6 +341,38 @@
       try { await transport.disconnect(); } catch (_) {}
       setFlashing(false);
     }
+  }
+
+  // --- your Sheen's own network (post-flash) ---------------------------------
+  // Some firmware starts a setup network named <prefix><last four characters of the
+  // board's MAC>. A manifest entry with setupNet:{prefix, match, help} gets that name
+  // worked out from the MAC esptool just read and shown when the flash finishes, so
+  // nobody has to hunt for the MAC: line in the log or guess among a room of lamps.
+  function setupNetName(prefix, mac) {
+    var hex = (mac || '').replace(/[^0-9a-f]/gi, '').toLowerCase();
+    if (!prefix || hex.length !== 12) return '';
+    return prefix + hex.slice(8);
+  }
+  // A downloaded image flashed with FLASH CUSTOM .BIN: match it to a catalog entry by file name.
+  function setupNetForFile(name) {
+    var n = (name || '').toLowerCase();
+    for (var i = 0; i < fw.length; i++) {
+      var sn = fw[i].setupNet;
+      if (sn && sn.match && n.indexOf(sn.match) !== -1) return sn;
+    }
+    return null;
+  }
+  // Called when a new flash starts: clears this box and a naming box left over from an earlier flash.
+  function hideSetupNet() {
+    var box = $('setup-net'); if (box) box.style.display = 'none';
+    var ap = $('ap-rename'); if (ap) ap.style.display = 'none';
+  }
+  function showSetupNet(name, help) {
+    var box = $('setup-net'); if (!box) return;
+    $('setup-net-name').textContent = name;
+    $('setup-net-help').textContent = help || '';
+    box.style.display = 'block';
+    try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
   }
 
   // --- name your lamp (set the soft-AP SSID over serial, post-flash) ---------
