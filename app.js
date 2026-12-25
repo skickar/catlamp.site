@@ -38,6 +38,17 @@
   function flog(l) { termText = (termText + '\n' + l).slice(-24000); termRender(); }
   function serAppend(t) { termText = (termText + t).slice(-24000); termRender(); }
   function slog(l) { serAppend('\n' + l); }
+  // Firmware consoles colour their output with terminal escape codes. This pane shows plain
+  // text, so they are dropped; a code cut in two by a read boundary waits for its other half.
+  var escCarry = '';
+  function plainText(t) {
+    t = escCarry + t; escCarry = '';
+    var cut = t.lastIndexOf('\x1b');
+    if (cut !== -1 && t.length - cut < 24 && !/^\x1b(?:\[[0-9;?]*[ -\/]*[@-~]|[@-Z\\-_])/.test(t.slice(cut))) {
+      escCarry = t.slice(cut); t = t.slice(0, cut);
+    }
+    return t.replace(/\x1b\[[0-9;?]*[ -\/]*[@-~]/g, '').replace(/\x1b[@-Z\\-_]/g, '');
+  }
   function setProgress(pct) {
     var el = $('flash-progress');
     if (pct >= 0) {
@@ -458,7 +469,7 @@
     try {
       var port = await navigator.serial.requestPort();
       await port.open({ baudRate: parseInt($('ser-baud').value, 10) });
-      serPort = port; serReading = true;
+      serPort = port; serReading = true; escCarry = '';
       serOn = true; setSerBtn();
       slog(':: connected @ ' + $('ser-baud').value + ' baud (DTR held steady: no download-mode trap)');
       var dec = new TextDecoder();
@@ -468,7 +479,7 @@
           for (;;) {
             var r = await reader.read();
             if (r.done) break;
-            if (r.value) serAppend(dec.decode(r.value, { stream: true }));
+            if (r.value) serAppend(plainText(dec.decode(r.value, { stream: true })));
           }
         } catch (_) {} finally { reader.releaseLock(); }
       }
@@ -493,7 +504,7 @@
       var w = p.writable.getWriter();
       await w.write(new TextEncoder().encode(t + '\n'));
       w.releaseLock();
-      slog('> ' + t);
+      serAppend('\n> ' + t + '\n');   // own line: a console that echoes the command then starts on the next one
     } catch (e) { slog('!! ' + e.message); }
     $('ser-in').value = '';
   }
