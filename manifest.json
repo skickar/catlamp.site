@@ -124,7 +124,7 @@
    "id": "newsheen-reticulous",
    "mark": "[::]",
    "name": "Reticulous",
-   "ver": "0.2.1",
+   "ver": "0.2.2",
    "desc": "A full Reticulum node on the Sheen. The RNode build is a radio that a computer drives; Reticulous runs the network on the puck itself, with LXMF messaging, a NomadNet browser and a web UI over Wi-Fi. The lamp shows the radio's state: green on the air, amber waiting, blue off, red on a fault.",
    "buildsLine": "set a password and a frequency before it joins the mesh",
    "note": "Needs the optional Wio-SX1262 LoRa radio fitted: without it the firmware stops at boot with WRONG BOARD. Attach a LoRa antenna before you switch the radio on. When the flash finishes, this page shows the name of the Sheen's own Wi-Fi network (reticulous_ plus four characters). Join it, open https://192.168.1.1, accept the certificate warning and set an admin password (Reticulum waits for one). Then turn on LoRa under Settings, Interfaces and enter a frequency that is legal where you are. The Sheen's network switches off after 30 minutes without use: unplug it and plug it back in to bring it back. The serial monitor on this page works too: send passwd, then lora 0 freq 914.875 and lora up.",
@@ -134,10 +134,10 @@
    "builds": [
     {
      "file": "newsheen-reticulous.bin",
-     "label": "Reticulous 0.2.1: wipes the puck first (new identity and settings)",
+     "label": "Reticulous 0.2.2: wipes the puck first (new identity and settings)",
      "url": "firmware/newsheen-reticulous.bin",
      "addr": 0,
-     "sha256": "3bb59caf32812e494f7a544ddeb13929e4f59b45fa7d0902d20be65082788577",
+     "sha256": "f9e3118a6827a285749a8bee2b91402103a401d0eebb35327bc96db7d99b2000",
      "erase": true
     }
    ]
