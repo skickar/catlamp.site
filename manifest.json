@@ -7,9 +7,9 @@
    "name": "WLEDkitty",
    "ver": "17.0.0-dev",
    "recommended": true,
-   "desc": "The flagship cat-lamp build. Drives the 8 LEDs inside the translucent Sheen. Add an optional I²S mic and they dance to sound; add an IR receiver and a 21-key remote drives them. Boots into the Pride rainbow animation, with the full WLED web UI on its own Wi-Fi AP.",
+   "desc": "The flagship cat-lamp build. Drives the 8 LEDs inside the translucent Sheen. Add an optional I²S mic and they dance to sound; add an IR receiver and a 21-key remote drives them; add a shock sensor and a boop switches the lamp on or off. Boots into the Pride rainbow animation, with the full WLED web UI on its own Wi-Fi AP.",
    "buildsLine": "1 image; flash here, then set up over Wi-Fi (http://4.3.2.1)",
-   "note": "The 8 LEDs run stock; sound-reactive mode needs an I²S mic on the sensor header, and the 21-key remote needs the IR receiver fitted. After flashing, join its Wi-Fi network (starts with 'WLED-', unique to your cat; password wled1234) and open http://4.3.2.1 to name your Sheen's hotspot or join your own network.",
+   "note": "The 8 LEDs run stock; sound-reactive mode needs an I²S mic on the sensor header, and the 21-key remote needs the IR receiver fitted. Boop control needs a 2-leg spring shock switch (SW-18020P style) soldered between back pads '02 CHG_CNTRL' and the 'GND' beside it. After flashing, join its Wi-Fi network (starts with 'WLED-', unique to your cat; password wled1234) and open http://4.3.2.1 to name your Sheen's hotspot or join your own network.",
    "docs": "https://github.com/RetiaLLC/WLEDkitty",
    "src": "https://github.com/RetiaLLC/WLEDkitty",
    "logo": "assets/logo-wled.png",
@@ -19,7 +19,7 @@
      "label": "WLEDkitty: wipes old Wi-Fi/LED config on flash",
      "url": "firmware/newsheen-wled.bin",
      "addr": 0,
-     "sha256": "658b533e80a32384accb03f88c398bcf0a670af3cb43f7c09e4860e1524e0d70",
+     "sha256": "a3b661e57e8296a2b08576a73c3a3226a1453aaf0bf63cc4b31374051b96ce0f",
      "erase": true
     }
    ],
