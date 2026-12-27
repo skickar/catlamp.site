@@ -101,6 +101,27 @@
    ]
   },
   {
+   "id": "newsheen-meshcore-repeater",
+   "name": "MeshCore Repeater",
+   "ver": "1.18.0",
+   "desc": "Turns the Sheen into a MeshCore repeater: it relays messages for other MeshCore nodes, so a mesh reaches further. It carries no messages of its own and pairs with no app. Plug it in and it runs.",
+   "buildsLine": "one build: starts on the EU setting, set it up over USB",
+   "note": "Needs the optional Wio-SX1262 LoRa radio fitted. Attach a LoRa antenna before you power it: a repeater transmits without being asked. Flashing erases the Sheen first, so it starts on the EU setting (869.618 MHz, 62.5 kHz, SF8) with the admin password \"password\". To choose your region's preset, a name and a new admin password, connect it at https://config.meshcore.io over Web Serial.",
+   "docs": "https://github.com/RetiaLLC/MeshCore",
+   "src": "https://github.com/RetiaLLC/MeshCore",
+   "logo": "assets/logo-meshcore.png",
+   "builds": [
+    {
+     "file": "newsheen-meshcore-repeater.bin",
+     "label": "Repeater: relays for the mesh, set up over USB",
+     "url": "firmware/newsheen-meshcore-repeater.bin",
+     "addr": 0,
+     "erase": true,
+     "sha256": "72f80096b52c3ad185b9403de308cba3f35b54b8403632867141da0790586772"
+    }
+   ]
+  },
+  {
    "id": "newsheen-reticulum-rnode",
    "name": "Reticulum RNode",
    "ver": "1.85",
