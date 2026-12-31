@@ -1,29 +1,60 @@
 {
- "_note": "UNTESTED community images for the Newsheen. Each is served same-origin from firmware/ and pinned to a sha256 the flasher verifies. A hard untested-gate is shown before every flash.",
+ "_note": "UNTESTED community images for the Newsheen. Each is served same-origin from firmware/ and pinned to a sha256 the flasher verifies. A hard untested-gate is shown before every flash. Projects without \"kit\" need no extra parts and are listed first. The first project in the list starts open. In \"after\", [words in brackets] link to the source. Optional: authorUrl, about, kit (the parts it needs, in a few words), before, after, release, cat (a picture in assets/cats) and outfit (a drawing in assets/cats/outfits.svg).",
  "images": [
-  {
-   "id": "transcript-sheen",
-   "name": "Transcript-Sheen",
-   "author": "Retia LLC",
-   "desc": "Turns the lamp into a private meeting transcriber. Hold the button for 2s to go on air (slow red pulse); the lamp streams its microphone: encrypted with ChaCha20-Poly1305: to a Raspberry Pi on your network that runs local speech-to-text and shows a live transcript you can open from anywhere. Works across different networks with no port forwarding: both sides dial out to a free public MQTT broker, which only ever relays ciphertext. Runs on top of normal WLED. Set your encryption key + topic in Usermod Settings after flashing (no secret is baked in). Requires an I2S MEMS microphone (INMP441 or SPH0645) wired to the J3 header. Full guide: github.com/skickar/transcript-sheen.",
-   "source": "https://github.com/skickar/transcript-sheen",
-   "submitted": "2026-09",
-   "file": "transcript-sheen.bin",
-   "url": "firmware/transcript-sheen.bin",
-   "addr": 0,
-   "sha256": "86637a2da64f52dcdeaef9a6271ebdd52553771c865e344f81d2f0099c254026"
-  },
   {
    "id": "rgbtastic",
    "name": "Newsheen RGBtastic",
    "author": "sasquelch-digital",
-   "desc": "A Meshtastic fork that adds RGB light effects and remote control: the 8 LEDs react to mesh activity, and you can drive them remotely over the mesh. Needs the optional LoRa radio (Wio-SX1262) fitted; attach a 915 MHz antenna before transmitting.",
+   "authorUrl": "https://github.com/sasquelch-digital",
+   "about": "Featured student build. Meshtastic fork, pre-release 1.0.1.",
+   "cat": "rainbow",
+   "outfit": "rgbtastic",
+   "short": "Off-grid texting that lights up with the mesh.",
+   "kit": "Needs a LoRa radio",
+   "desc": [
+    "A Meshtastic fork that adds RGB light effects and remote control. The 8 LEDs react to mesh activity, and you can drive them remotely from another node over the mesh."
+   ],
+   "needs": "A Seeed Wio-SX1262 LoRa radio and a 915 MHz antenna",
+   "before": "Attach the antenna before you transmit.",
+   "after": [
+    "Unplug your Sheen, attach the antenna, then plug it back in.",
+    "Follow the [notes in its source] to set it up."
+   ],
+   "release": "https://github.com/sasquelch-digital/Newsheen-RGBtastic/releases/tag/newsheen-v1.0.1",
    "source": "https://github.com/sasquelch-digital/Newsheen-RGBtastic",
    "submitted": "2026-08",
    "file": "rgbtastic.bin",
    "url": "firmware/rgbtastic.bin",
    "addr": 0,
    "sha256": "a8c01a513f90abe20c4dac9825d319d6ee2b1550e16c1d68ff38f30c84d3bc19"
+  },
+  {
+   "id": "transcript-sheen",
+   "name": "Transcript-Sheen",
+   "author": "Retia LLC",
+   "about": "An experiment by Retia, not tested like the official firmware.",
+   "cat": "red",
+   "outfit": "transcript",
+   "short": "A private meeting transcriber that runs on your own Raspberry Pi.",
+   "kit": "Needs a mic and a Raspberry Pi",
+   "desc": [
+    "Hold the button for 2 seconds to go on air: the lamp pulses red slowly and streams its microphone to a Raspberry Pi on your network. The Pi runs local speech-to-text and shows a live transcript you can open from anywhere.",
+    "The audio is encrypted with ChaCha20-Poly1305. It also works across different networks with no port forwarding: both sides dial out to a free public MQTT broker, which only ever relays ciphertext.",
+    "It runs on top of normal WLED."
+   ],
+   "needs": "An I²S MEMS microphone (INMP441 or SPH0645) wired to the J3 header, and a Raspberry Pi",
+   "after": [
+    "Unplug your Sheen and plug it back in.",
+    "Join its Wi-Fi network. The name starts with WLED-, and the password is wled1234.",
+    "Open http://4.3.2.1, then Config, then Usermods. Set your encryption key and topic there. The build comes without a key, so you choose your own.",
+    "Follow the [full guide in its source] to set up the Raspberry Pi."
+   ],
+   "source": "https://github.com/skickar/transcript-sheen",
+   "submitted": "2026-09",
+   "file": "transcript-sheen.bin",
+   "url": "firmware/transcript-sheen.bin",
+   "addr": 0,
+   "sha256": "86637a2da64f52dcdeaef9a6271ebdd52553771c865e344f81d2f0099c254026"
   }
  ]
 }

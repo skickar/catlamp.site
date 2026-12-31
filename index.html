@@ -4,344 +4,355 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Newsheen</title>
-<meta name="description" content="A cute cat lamp with an upgradable hacker brain: build, hack, and make your own cute custom IoT devices. Getting started, in-browser flashing, and the firmware catalog for the Newsheen ESP32-S3 puck by Retia LLC.">
-<meta property="og:title" content="Newsheen">
-<meta property="og:description" content="A cute cat lamp with an upgradable hacker brain: build, hack, and make your own cute custom IoT devices.">
+<title>Newsheen: a cat lamp you can teach new tricks</title>
+<meta name="description" content="Newsheen is a squishy smart lamp with a tiny computer inside. Flash it from your browser and turn it into an internet radio, a mesh radio or a hacking tool. Setup steps, firmware, pinout and case files, by Retia LLC.">
+<meta name="theme-color" content="#052324">
+<meta property="og:title" content="Newsheen: a cat lamp you can teach new tricks">
+<meta property="og:description" content="A squishy smart lamp with a tiny computer inside. Flash it from your browser and give your cat a new personality.">
 <meta property="og:url" content="https://catlamp.site/">
-<meta property="og:image" content="https://www.catlamp.site/assets/puck-top.png">
+<meta property="og:image" content="https://www.catlamp.site/assets/social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A glowing pink cat lamp on a green hill under the words: A cat lamp you can teach new tricks">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="vendor/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/bagelfatone.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/fonts.css">
-<link rel="stylesheet" href="styles.css">
-<style>
-  /* Newsheen hero: the glowing 8-LED ring inside the translucent lamp */
-  @keyframes sheenpulse { 0%,100%{opacity:0.85; transform:scale(1);} 50%{opacity:1; transform:scale(1.04);} }
-  @keyframes sheenspin { to { transform: rotate(360deg); } }
-  .ring-glow { animation: sheenpulse 4.5s ease-in-out infinite; transform-origin:center; }
-  .ring-rot  { animation: sheenspin 34s linear infinite; transform-origin:center; }
-  @media (prefers-reduced-motion: reduce) { .ring-glow, .ring-rot { animation: none; } }
-  /* keep the top nav on one line on mobile instead of bunching up */
-  @media (max-width:760px){
-    #topnav{flex-wrap:nowrap!important; overflow-x:auto; gap:10px!important; padding:12px 14px!important; -webkit-overflow-scrolling:touch;}
-    #topnav > div{flex-wrap:nowrap!important; gap:14px!important; font-size:13px!important; margin-left:12px!important;}
-    #topnav a{white-space:nowrap;}
-  }
-  /* tidy the hero call-to-action on mobile: keep the two buttons on one line */
-  @media (max-width:760px){
-    #top{padding-left:20px!important; padding-right:20px!important;}
-    .hero-actions{gap:10px;}
-    .hero-actions .btn-dark,.hero-actions .btn-buy{flex:1 1 0; text-align:center; font-size:12px!important; padding:12px 6px!important;}
-    .hero-actions a[href="#start"]{flex-basis:100%; border-bottom:none!important; padding-bottom:0!important;}
-    .hero-note{font-size:11.5px; margin-top:16px;}
-  }
-</style>
-<script type="module" src="vendor/esptool-init.js"></script>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<div style="font-family:'Archivo',sans-serif; background:#faf9f5; color:#3c443f; min-height:100vh; font-size:15px; line-height:1.65;">
+<a class="skip" href="#main">Skip to content</a>
 
-  <nav id="topnav" style="position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:20px; padding:14px 36px; background:rgba(250,249,245,0.94); backdrop-filter:blur(8px); border-bottom:1px solid #e2ddd0; flex-wrap:wrap;">
-    <a href="#top" class="nav-word" style="font-family:'IBM Plex Mono',monospace; font-weight:600; color:#14181b; font-size:15px; text-decoration:none;">=^..^= <span style="color:#00a35f;">NEWSHEEN</span></a>
-    <div style="display:flex; gap:22px; align-items:center; flex-wrap:wrap; font-size:14px; font-weight:600; margin-left:auto;">
-      <a href="https://retia.io" target="_blank" rel="noopener" class="nav-buy">Get one ↗</a>
-      <a href="https://scriptkitty.sh" target="_blank" rel="noopener" class="nav-link">All Retia flashers</a>
-      <a href="community/" class="nav-link">Community projects</a>
-      <a href="vet/" class="nav-link" title="A soldering check-up for your Sheen, from the browser">Diagnose my cat</a>
-      <a href="https://github.com/RetiaLLC/Newsheen/releases/tag/v1.0.0" target="_blank" rel="noopener" class="nav-link">GitHub</a>
-      <a href="#flash" class="btn-dark" style="font-size:13px; padding:9px 18px; border-radius:8px;">[ flash ]</a>
-    </div>
-  </nav>
+<nav class="nav" aria-label="Main">
+  <a class="logo" href="#top"><span aria-hidden="true">=^..^=</span> Newsheen</a>
+  <div class="nav-links">
+    <a href="#flash">Firmware</a>
+    <a href="#hardware">Hardware</a>
+    <a href="community/">Community</a>
+    <a href="vet/">Diagnose<span class="wide"> my cat</span></a>
+  </div>
+  <a class="btn small ghost" href="https://retia.io" target="_blank" rel="noopener">Get a Sheen</a>
+</nav>
 
-  <aside class="chapters" aria-label="Chapters">
-    <div class="ch-title">chapters</div>
-    <nav>
-      <a href="#start" data-sec="start"><span class="n">01</span> Start</a>
-      <a href="#flash" data-sec="flash"><span class="n">02</span> Flash</a>
-      <a href="#firmware" data-sec="firmware"><span class="n">03</span> Firmware</a>
-      <a href="#hardware" data-sec="hardware"><span class="n">04</span> Hardware</a>
-      <a href="#links" data-sec="links"><span class="n">05</span> Community</a>
-    </nav>
-  </aside>
+<main id="main">
 
-  <div class="content">
+<header class="hero" id="top">
+  <h1>A cat lamp you can teach new tricks</h1>
+  <div class="lamp" id="lamp">
+    <img src="assets/cats/pink.webp" width="640" height="835" alt="">
+    <iframe src="cat-lamp/index.html?embed=1" title="The Newsheen in 3D. Drag to turn it."></iframe>
+  </div>
+  <p class="intro">Newsheen is a squishy smart lamp with a tiny computer inside. Plug it into your laptop and turn it into an internet radio, a mesh radio or a hacking tool. Some need an extra part.</p>
+  <div class="actions">
+    <a class="btn" href="#flash">Flash your Sheen</a>
+    <a class="btn ghost" href="https://retia.io" target="_blank" rel="noopener">Get a Sheen</a>
+  </div>
+</header>
 
-  <header id="top" style="max-width:1140px; margin:0 auto; padding:92px 36px 72px; display:grid; grid-template-columns:1.15fr 1fr; gap:56px; align-items:center;" class="grid-hero">
+<section class="hill" id="about">
+  <div class="wrap about">
     <div>
-      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#00a35f; margin-bottom:18px;">retia@sheen:~$ cat readme.md<span style="display:inline-block; width:8px; height:14px; background:#00a35f; margin-left:6px; vertical-align:-2px; animation:blinkc 1.1s step-end infinite;"></span></div>
-      <h1 style="margin:0 0 10px; font-size:64px; line-height:0.98; color:#14181b; font-weight:900; letter-spacing:-2.5px;">Newsheen</h1>
-      <div style="font-size:22px; font-weight:700; color:#00a35f; margin-bottom:18px; letter-spacing:-0.3px;">A cute cat lamp with an upgradable hacker brain.</div>
-      <div style="font-size:14px; font-weight:600; color:#14181b; margin-bottom:18px;">By <a href="https://retia.io" target="_blank" rel="noopener">Retia LLC</a>.</div>
-      <p style="margin:0 0 16px; max-width:52ch; font-size:16px;">What if your squishy cat lamp was built by ethical hackers and made to mod, hack, and grow with you? Meet the Newsheen! After 5 years of teaching workshops at hacker conferences and kids cyber camps, we built the Newsheen to be the easiest way to get started hacking with IoT devices, and making your own smart devices.</p>
-      <p style="margin:0 0 30px; max-width:52ch; font-size:16px;">This little cat features Bluetooth, Wi-Fi, and native USB, and by default runs WLED, the open-source firmware that turns it into a flexible smart lamp. It supports hardware add-ons and IoT projects: add a microphone, IR receiver, speaker, or even a LoRa radio to transform your cat into an audio-reactive lamp, Meshtastic radio node, internet radio speaker, and more!</p>
-      <div class="hero-actions" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
-        <a href="#flash" class="btn-dark" style="font-size:14px; padding:13px 18px; border-radius:10px; white-space:nowrap;">[ Flash your sheen ]</a>
-        <a href="https://retia.io" target="_blank" rel="noopener" class="btn-buy" style="font-size:14px; padding:13px 16px; border-radius:10px; white-space:nowrap;">[ get a Sheen ↗ ]</a>
-        <a href="#start" style="font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px; color:#14181b; text-decoration:none; border-bottom:1px solid #b9c0b4; padding-bottom:2px; white-space:nowrap;">Getting started →</a>
-      </div>
-      <div class="hero-note" style="margin-top:24px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#98a09a; line-height:1.7;">// flashing runs in any browser with Web Serial · made in the USA by real catboys and catgirls</div>
+      <h2>Built by hackers, made to grow with you</h2>
+      <p class="lead">What if your squishy cat lamp was built by ethical hackers and made to mod, hack and grow with you? Meet the Newsheen, by <a href="https://retia.io" target="_blank" rel="noopener">Retia LLC</a>.</p>
+      <p>After 5 years of teaching workshops at hacker conferences and kids cyber camps, we built it to be the easiest way to get started hacking IoT devices and making your own smart ones.</p>
+      <p>It runs WLED by default, the open-source firmware that turns it into a flexible smart lamp. Add a microphone, IR receiver, speaker or LoRa radio, and it becomes an audio-reactive lamp, a Meshtastic radio node, an internet radio speaker and more.</p>
     </div>
-    <div style="user-select:none; display:flex; align-items:center; justify-content:center;">
-      <div style="position:relative; width:100%; max-width:460px; aspect-ratio:1/1;">
-        <iframe src="cat-lamp/index.html?embed=1" title="A glowing 3D cat lamp: drag to turn it, scroll to zoom" loading="eager" style="position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent;"></iframe>
-      </div>
-    </div>
-  </header>
+    <figure class="inside">
+      <img src="assets/inside.webp" width="670" height="1348" loading="lazy" alt="The Newsheen taken apart: the silicone cat lifted off, a round circuit board with eight glowing LEDs below it, and the base at the bottom">
+      <ul>
+        <li><b>Silicone cat</b>Squishy, and lets the light through</li>
+        <li><b>Tiny computer</b>Bluetooth, Wi-Fi and native USB</li>
+        <li><b>3D-printed base</b>Print your own</li>
+      </ul>
+    </figure>
+  </div>
 
-  <section id="start" style="border-top:1px solid #e2ddd0;">
-    <div style="max-width:1140px; margin:0 auto; padding:80px 36px;">
-      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#00a35f; margin-bottom:10px;">[01] // getting_started</div>
-      <h2 style="margin:0 0 14px; font-size:44px; color:#14181b; font-weight:800; letter-spacing:-1.5px;">Glow up your cat in 3 steps</h2>
-      <p style="margin:0 0 44px; max-width:62ch; font-size:16px;">Your Sheen ships as a sweet and innocent smart lamp, flashed with the WLED project. Here's how to switch, or restore any Newsheen from scratch!</p>
-      <div style="max-width:700px;">
-        <ol style="list-style:none; margin:0; padding:0; display:grid; gap:26px;">
-          <li style="display:grid; grid-template-columns:52px 1fr; gap:18px;">
-            <span style="font-family:'IBM Plex Mono',monospace; font-size:26px; font-weight:600; color:#98a09a;">00</span>
-            <span><strong style="color:#14181b; font-size:16px;">Using LoRa? Add a radio for mesh (optional).</strong><br>The Sheen ships without a LoRa radio. Meshtastic, MeshCore, RNode and Reticulous need a Seeed Wio-SX1262 added. Once it's soldered in place, attach a 915&nbsp;MHz antenna <em style="color:#c77d00;">before you transmit.</em> This is not needed for most builds!</span>
-          </li>
-          <li style="display:grid; grid-template-columns:52px 1fr; gap:18px;">
-            <span style="font-family:'IBM Plex Mono',monospace; font-size:26px; font-weight:600; color:#00a35f;">01</span>
-            <span><strong style="color:#14181b; font-size:16px;">Plug into USB-C.</strong><br>The S3's native USB shows up as a serial port with no drivers needed.<details style="margin-top:8px;"><summary style="font-style:italic; color:#5d6659; font-size:13.5px; cursor:pointer;">hint: which serial port?</summary><div style="margin-top:6px; font-style:italic; color:#5d6659; font-size:13.5px; line-height:1.6;">macOS <code class="chip">/dev/cu.usbmodem*</code>, Linux <code class="chip">/dev/ttyACM0</code>, Windows <code class="chip">COMx</code>.</div></details></span>
-          </li>
-          <li style="display:grid; grid-template-columns:52px 1fr; gap:18px;">
-            <span style="font-family:'IBM Plex Mono',monospace; font-size:26px; font-weight:600; color:#00a35f;">02</span>
-            <span><strong style="color:#14181b; font-size:16px;">Flash a personality.</strong><br>Pick a project you want your cat to run in the <a href="#flash">browser flasher</a> and let it write. Every build is verified against a published hash before it touches your board.</span>
-          </li>
-          <li style="display:grid; grid-template-columns:52px 1fr; gap:18px;">
-            <span style="font-family:'IBM Plex Mono',monospace; font-size:26px; font-weight:600; color:#00a35f;">03</span>
-            <span><strong style="color:#14181b; font-size:16px;">Reset &amp; connect.</strong><br>After flashing is complete, unplug your board and plug it back in to run the new firmware. Many firmware projects make their own Wi-Fi AP with a setup page.<details style="margin-top:8px;"><summary style="font-style:italic; color:#5d6659; font-size:13.5px; cursor:pointer;">hint: connecting to WLED</summary><div style="margin-top:6px; font-style:italic; color:#5d6659; font-size:13.5px; line-height:1.6;">for WLED (the default firmware) look for a Wi-Fi network starting with <code class="chip">WLED-</code> (it's unique to your cat) and connect with the password <code class="chip">wled1234</code> to reach the controls. Newsheen Radio makes its own captive page. Mesh builds pair to a phone or web app instead, over Bluetooth or USB.</div></details></span>
-          </li>
-        </ol>
-      </div>
-    </div>
-  </section>
+  <div class="wrap" id="start">
+    <h2>Glow up your cat in 3 steps</h2>
+    <p class="lead">Your Sheen ships as a smart lamp running WLED. Firmware is the software it runs, and flashing replaces it with a different one. To go back, flash WLEDkitty again.</p>
+    <ol class="steps">
+      <li>
+        <div class="pic off" aria-hidden="true"><img class="dim" src="assets/cats/asleep.webp" width="640" height="835" alt=""><svg viewBox="0 0 300 392"><path d="M322 352C352 352 344 386 372 386S384 348 404 348" fill="none" stroke="#eafff6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M258 345h20v14h-20z" fill="#9fcfbd"/><rect x="274" y="336" width="50" height="32" rx="10" fill="#eafff6"/><rect x="424" y="206" width="184" height="124" rx="16" fill="#08281f" stroke="#eafff6" stroke-width="9"/><path d="M404 348H628" fill="none" stroke="#eafff6" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M456 246l20 20-20 20" fill="none" stroke="#eafff6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M492 288h34" fill="none" stroke="#ff9fb4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Plug into USB-C</h3>
+        <p>Your Sheen shows up as a serial port, with no drivers to install. Use a cable that carries data, and open this page in Chrome, Edge or a recent Firefox on a computer.</p>
+        <details><summary>Which serial port is it?</summary><p>macOS <code>/dev/cu.usbmodem*</code>, Linux <code>/dev/ttyACM0</code>, Windows <code>COMx</code>.</p></details>
+      </li>
+      <li>
+        <div class="pic half" aria-hidden="true"><img class="dim" src="assets/cats/asleep.webp" width="640" height="835" alt=""><img class="lit" src="assets/cats/pink.webp" width="640" height="835" alt=""><svg viewBox="0 0 300 392"><path d="M322 352C352 352 344 386 372 386S384 348 404 348" fill="none" stroke="#eafff6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M258 345h20v14h-20z" fill="#9fcfbd"/><rect x="274" y="336" width="50" height="32" rx="10" fill="#eafff6"/><rect x="424" y="206" width="184" height="124" rx="16" fill="#08281f" stroke="#eafff6" stroke-width="9"/><path d="M404 348H628" fill="none" stroke="#eafff6" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><rect x="450" y="254" width="132" height="28" rx="14" fill="#1b7f63"/><rect x="450" y="254" width="74" height="28" rx="14" fill="#ff9fb4"/></svg></div>
+        <h3>Choose and flash a firmware</h3>
+        <p>Pick one from the <a href="#firmware">list below</a> and press Flash. Every build is checked against a published hash before it's written to your board.</p>
+      </li>
+      <li>
+        <div class="pic on" aria-hidden="true"><img class="dim" src="assets/cats/asleep.webp" width="640" height="835" alt=""><img class="lit" src="assets/cats/pink.webp" width="640" height="835" alt=""><svg viewBox="0 0 300 392"><path d="M330 256q22 30 0 60M362 232q40 54 0 108" fill="none" stroke="#eafff6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="438" y="196" width="112" height="180" rx="22" fill="#08281f" stroke="#eafff6" stroke-width="9"/><path d="M466 250H522" fill="none" stroke="#1b7f63" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M466 294H522" fill="none" stroke="#1b7f63" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M466 338H522" fill="none" stroke="#1b7f63" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="508" cy="250" r="12" fill="#ff9fb4"/><circle cx="480" cy="294" r="12" fill="#eafff6"/><circle cx="498" cy="338" r="12" fill="#ff9fb4"/></svg></div>
+        <h3>Reset and connect</h3>
+        <p>When it's done, this page tells you what to do next. Usually you unplug your Sheen and plug it back in.</p>
+        <details><summary>How do I connect to it?</summary><p>Many projects make their own Wi-Fi network with a setup page. For WLED, the default firmware, look for a network starting with <code>WLED-</code> (it's unique to your Sheen) and use the password <code>wled1234</code>. Newsheen Radio opens its own setup page. Mesh builds pair with a phone or web app instead, over Bluetooth or USB.</p></details>
+      </li>
+    </ol>
+  </div>
+</section>
 
-  <section id="flash" style="border-top:1px solid #e2ddd0; background:#f2efe7;">
-    <div style="max-width:1140px; margin:0 auto; padding:80px 36px;">
-      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#00a35f; margin-bottom:10px;">[02] // flash_and_console</div>
-      <h2 style="margin:0 0 14px; font-size:44px; color:#14181b; font-weight:800; letter-spacing:-1.5px;">Give your cat a personality</h2>
-      <p style="margin:0 0 44px; max-width:64ch; font-size:16px;">Flash a project in your browser over Web Serial, then use the same console to watch it boot and send it commands. One client per port, so close any other serial monitor first.</p>
-      <div style="display:grid; grid-template-columns:1fr 1.1fr; gap:36px; align-items:start;" class="grid-2col">
-        <div style="display:grid; gap:18px;">
-          <label style="display:grid; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#98a09a;">select firmware
-            <select id="fw-select" style="background:#fff; color:#14181b; border:1px solid #d5cfc0; border-radius:9px; padding:12px 14px; font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:600;"></select>
-          </label>
-          <div id="fw-desc" style="font-size:14px;">loading catalog…</div>
-          <div id="fw-note" style="display:none; font-size:13px; color:#8a5a00; border-left:3px solid #c77d00; padding-left:14px;"></div>
-          <div id="fw-builds" style="display:none; gap:8px;">
-            <div style="font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#98a09a;">select build</div>
-            <div id="fw-build-rows" style="display:grid; gap:8px;"></div>
-          </div>
-          <div id="fw-nobuild" style="display:none; font-size:14px; border:2px dashed #d5cfc0; border-radius:10px; padding:16px 18px; background:#fff;">No hosted image for this one: grab the .bin from the <a id="fw-page" href="#" target="_blank" rel="noopener">release page</a>, then use <strong style="color:#14181b;">FLASH CUSTOM .BIN</strong> below.</div>
-          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;">
-            <button id="btn-flash" class="btn-dark" style="border:none; font-size:14px; padding:15px 26px; border-radius:10px; cursor:pointer;">[ CONNECT &amp; FLASH ]</button>
-            <button id="btn-local" class="btn-outline" style="background:transparent; font-size:14px; padding:13px 22px; border-radius:10px; cursor:pointer;">[ FLASH CUSTOM .BIN ]</button>
-            <input type="file" accept=".bin" id="fw-file" style="display:none;">
-          </div>
-          <div id="ap-rename" style="display:none; border:2px solid #00a35f; border-radius:12px; padding:16px 18px; background:#fff;">
-            <div style="font-weight:800; font-size:15px; color:#14181b; margin-bottom:4px;">✓ Flashed — now name your cat’s Wi-Fi</div>
-            <div style="font-size:13px; color:#555; line-height:1.55; margin-bottom:12px;">Give this lamp a Wi-Fi name your students will recognise, like <em>Table-3</em> or <em>Mittens</em>. We set it over serial and reboot the lamp, so it shows up under that name instead of the cryptic <span style="font-family:'IBM Plex Mono',monospace;">WLED-xxxxxx</span>. The password stays <span style="font-family:'IBM Plex Mono',monospace;">wled1234</span>.</div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-              <input id="ap-name" maxlength="32" placeholder="Table-3" style="flex:1; min-width:170px; background:#fbf9f3; border:1px solid #d5cfc0; border-radius:9px; padding:12px 14px; font-family:'IBM Plex Mono',monospace; font-size:14px; color:#14181b;">
-              <button id="btn-ap-set" class="btn-dark" style="border:none; font-size:14px; padding:13px 22px; border-radius:10px; cursor:pointer;">[ SET WI-FI NAME ]</button>
-              <button id="btn-ap-skip" class="btn-ghost" style="background:transparent; font-size:13px; padding:11px 16px; border-radius:9px; cursor:pointer;">skip</button>
-            </div>
-            <div id="ap-status" style="font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#98a09a; margin-top:10px; line-height:1.6;"></div>
-          </div>
-          <div id="setup-net" style="display:none; border:2px solid #00a35f; border-radius:12px; padding:16px 18px; background:#fff;">
-            <div style="font-weight:800; font-size:15px; color:#14181b; margin-bottom:6px;">✓ Flashed. This Sheen's own Wi-Fi network is</div>
-            <div id="setup-net-name" style="font-family:'IBM Plex Mono',monospace; font-size:26px; font-weight:700; color:#00a35f; margin-bottom:10px; word-break:break-all; user-select:all;"></div>
-            <div id="setup-net-help" style="font-size:13px; color:#555; line-height:1.6;"></div>
-          </div>
-          <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#98a09a; line-height:1.7;">stuck? hold the <span style="color:#14181b; font-weight:600;">BOOT</span> button while you plug in USB, then release: that forces download mode. hit CONNECT again.<br>bins mirrored from <a href="https://scriptkitty.sh" target="_blank" rel="noopener">scriptkitty.sh</a>; each is verified against its hash before writing.</div>
+<section class="night" id="flash">
+  <div class="wrap">
+    <h2 class="big">Give your cat a personality</h2>
+    <p class="lead center">Choose a firmware, plug in your Sheen and press Flash. It all happens in your browser.</p>
+    <p class="notice" id="no-serial" hidden>This browser can't flash a Sheen. Open this page in Chrome, Edge or a recent Firefox on a computer. You can still look around.</p>
+  </div>
+
+  <div class="stage-wrap">
+  <div class="stage" id="stage" data-state="awake" aria-hidden="true">
+    <div class="cat nb l2"></div>
+    <div class="cat nb l1"></div>
+    <div class="cat now">
+      <img class="dim" src="assets/cats/asleep.webp" width="640" height="835" alt="">
+      <img class="lit" id="cat-now" src="assets/cats/pink.webp" width="640" height="835" alt="">
+      <svg class="fit" viewBox="0 0 300 392"><use id="cat-fit" href="assets/cats/outfits.svg#wled"/></svg>
+      <span class="belly" id="cat-name"></span>
+    </div>
+    <div class="cat nb r1"></div>
+    <div class="cat nb r2"></div>
+  </div>
+  <button class="round prev" id="fw-prev" type="button" aria-label="Previous firmware"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="round next" id="fw-next" type="button" aria-label="Next firmware"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+
+  <div class="ground">
+  <div class="wrap pick" id="picker">
+    <div aria-live="polite">
+      <h3 class="sr" id="fw-name"></h3>
+      <p class="short" id="fw-short">Loading the firmware list…</p>
+    </div>
+    <div class="working" id="flash-busy" tabindex="-1" hidden>
+      <p class="now-line"><span id="flash-status" role="status"></span> <span id="flash-pct" aria-hidden="true"></span></p>
+      <progress id="flash-progress" max="100" aria-label="Writing firmware"></progress>
+      <p class="fine">Keep your Sheen plugged in and this tab open.</p>
+      <button class="btn small ghost" id="flash-stop" type="button" hidden>Stop</button>
+    </div>
+
+    <div class="done" id="done" tabindex="-1" hidden>
+      <h3 id="done-title"></h3>
+      <div id="ap-rename" hidden>
+        <h4>Name your lamp's Wi-Fi</h4>
+        <p id="ap-help">Give this lamp a Wi-Fi name you'll recognise, like <em>Table-3</em> or <em>Mittens</em>. Leave it plugged in: we set the name over USB and reboot the lamp, so you won't have to look for <code>WLED-xxxxxx</code>. The password stays <code>wled1234</code>.</p>
+        <form class="field-row" id="ap-form">
+          <label for="ap-name">Wi-Fi name</label>
+          <input id="ap-name" maxlength="32" placeholder="Mittens" autocomplete="off" aria-describedby="ap-help">
+          <button class="btn small" id="btn-ap-set" type="submit">Set the name</button>
+          <button class="link" id="btn-ap-skip" type="button">Skip</button>
+        </form>
+        <p id="ap-status" role="status"></p>
+      </div>
+      <div id="setup-net" hidden>
+        <p>This Sheen's own Wi-Fi network is</p>
+        <p class="net-name" id="setup-net-name"></p>
+        <p id="setup-net-help"></p>
+      </div>
+      <div id="done-next"></div>
+      <button class="btn small" id="done-again" type="button">Flash another firmware</button>
+    </div>
+
+    <fieldset class="builds" id="fw-builds" hidden>
+      <legend>Which build?</legend>
+      <div id="fw-build-rows"></div>
+    </fieldset>
+    <dl class="facts" id="fw-facts"></dl>
+    <div class="notice bad" id="flash-error" role="alert" hidden></div>
+    <div class="flash-row"><button class="btn" id="btn-flash" type="button" disabled>Flash</button></div>
+    <p class="fine"><span id="fw-ver"></span> from <a href="https://scriptkitty.sh" target="_blank" rel="noopener">scriptkitty.sh</a>, checked against its hash before writing. Got your own file? <button class="link" id="btn-local" type="button">Flash a .bin file</button><input type="file" accept=".bin" id="fw-file" hidden></p>
+
+    <div class="more">
+      <details><summary id="more-what">What it does</summary><div id="fw-more"></div></details>
+      <details><summary>Setting it up after flashing</summary><div id="fw-after"></div></details>
+      <details class="console" id="console">
+        <summary>Serial console</summary>
+        <div>
+        <h3>Talk to your cat over serial</h3>
+        <p>Watch your Sheen boot and send it commands. Only one app can use the port at a time, so close any other serial monitor first.</p>
+        <div class="field-row">
+          <button class="btn small" id="btn-ser" type="button">Open the console</button>
+          <span class="pair"><label for="ser-baud">Speed</label>
+          <select id="ser-baud">
+            <option value="9600">9600 baud</option>
+            <option value="19200">19200 baud</option>
+            <option value="38400">38400 baud</option>
+            <option value="57600">57600 baud</option>
+            <option value="74880">74880 baud</option>
+            <option value="115200" selected>115200 baud</option>
+            <option value="230400">230400 baud</option>
+            <option value="460800">460800 baud</option>
+            <option value="921600">921600 baud</option>
+            <option value="1000000">1000000 baud</option>
+          </select></span>
+          <button class="link" id="btn-ser-clear" type="button">Clear</button>
         </div>
-        <div style="display:grid; gap:14px; align-content:start;">
-          <div style="display:grid; gap:9px;">
-            <span style="font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#98a09a;">Talk to your cat over serial</span>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-            <select id="ser-baud" style="background:#fff; color:#14181b; border:1px solid #d5cfc0; border-radius:9px; padding:11px 14px; font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600;">
-              <option value="9600">9600 baud</option>
-              <option value="19200">19200 baud</option>
-              <option value="38400">38400 baud</option>
-              <option value="57600">57600 baud</option>
-              <option value="74880">74880 baud</option>
-              <option value="115200" selected>115200 baud</option>
-              <option value="230400">230400 baud</option>
-              <option value="460800">460800 baud</option>
-              <option value="921600">921600 baud</option>
-              <option value="1000000">1000000 baud</option>
-            </select>
-            <button id="btn-ser" class="btn-dark" style="border:none; font-size:13px; padding:12px 22px; border-radius:9px; cursor:pointer;">[ CONNECT ]</button>
-            <button id="btn-ser-clear" class="btn-ghost" style="background:transparent; font-size:13px; padding:10px 20px; border-radius:9px; cursor:pointer;">[ CLEAR ]</button>
-            </div>
-          </div>
-          <div style="border-radius:14px; background:#0c1310; box-shadow:0 20px 50px -18px rgba(20,24,27,0.4); overflow:hidden;">
-            <div style="display:flex; align-items:center; gap:8px; padding:10px 16px; border-bottom:1px solid #1c2a24; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#5a7a68;">
-              <span style="width:9px; height:9px; border-radius:50%; background:#ff5566;"></span>
-              <span style="width:9px; height:9px; border-radius:50%; background:#ffb454;"></span>
-              <span style="width:9px; height:9px; border-radius:50%; background:#3dffa0;"></span>
-              <span style="margin-left:8px;">console</span>
-              <span id="flash-progress" style="margin-left:auto; color:#3dffa0;"></span>
-            </div>
-            <div style="position:relative;">
-              <pre id="console-log" style="margin:0; padding:16px 18px; height:400px; overflow:auto; font-family:'IBM Plex Mono',monospace; font-size:12.5px; line-height:1.65; color:#8fb8a3; white-space:pre-wrap; word-break:break-word;">// console idle: flash a build, or connect the serial monitor
-// one client per port: flashing and the monitor share the connection</pre>
-              <div style="position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);"></div>
-            </div>
-            <div style="display:flex; border-top:1px solid #1c2a24;">
-              <span style="padding:12px 0 12px 18px; color:#3dffa0; font-family:'IBM Plex Mono',monospace;">&gt;</span>
-              <input id="ser-in" placeholder="type a command, hit enter to send" style="flex:1; background:transparent; border:none; outline:none; color:#d7ffe9; font-family:'IBM Plex Mono',monospace; font-size:13px; padding:12px 12px;">
-              <button id="btn-ser-send" class="ser-send" style="background:transparent; border:none; border-left:1px solid #1c2a24; color:#3dffa0; padding:12px 20px; font-family:'IBM Plex Mono',monospace; font-size:13px; cursor:pointer;">[ SEND ]</button>
-            </div>
-          </div>
+        <pre id="console-log" role="region" tabindex="0" aria-label="Console output"></pre>
+        <form class="field-row" id="ser-form">
+          <label for="ser-in">Command</label>
+          <input id="ser-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help">
+          <button class="btn small light" id="btn-ser-send" type="submit">Send</button>
+        </form>
         </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="wrap" id="firmware">
+    <h2>All the personalities</h2>
+    <p class="lead">Popular open-source firmware, officially supported on the Sheen. Choose one to see what it does, then flash it. You can switch whenever you like.</p>
+    <div class="groups" id="catalog"></div>
+    <noscript><p class="notice">The firmware list needs JavaScript. You can download the files from <a href="https://github.com/RetiaLLC/Newsheen/releases/tag/v1.0.0">the Newsheen release page</a>.</p></noscript>
+  </div>
+
+  <div class="wrap stuck" id="stuck">
+    <div class="prose">
+      <h2>If your cat won't flash</h2>
+      <ol>
+        <li><strong>Hold the BOOT button while you plug in USB, then let go.</strong> That forces download mode. Then press Flash again. A failed write doesn't break your Sheen, so you can keep trying.</li>
+        <li><strong>Close anything else that uses the port,</strong> like another serial monitor. Only one app can talk to your Sheen at a time.</li>
+        <li><strong>Swap the cable or the USB port.</strong> Some USB-C cables only charge.</li>
+        <li><strong>Just soldered something?</strong> <a href="vet/">Diagnose my cat</a> checks the pins and soldering from your browser and writes nothing.</li>
+      </ol>
+    </div>
+    <figure>
+      <img src="assets/photo-boot-button.webp" width="1000" height="817" loading="lazy" alt="The BOOT button on the Newsheen board, circled in pink, beside the 16 NEOPIXEL label">
+      <figcaption>The BOOT button is marked 00_BOOT.</figcaption>
+    </figure>
+  </div>
+  </div>
+</section>
+
+<section class="day" id="hardware">
+  <div class="wrap">
+    <h2 class="big">Under the squish</h2>
+    <p class="lead">Every Sheen has an ESP32-S3, 8 LEDs, a button and USB-C. The board also has spots where you can solder in a radio, a mic or amp, and an IR receiver.</p>
+
+    <div class="boards">
+      <figure>
+        <div class="pins">
+          <img src="assets/puck-top.webp" width="1000" height="1000" loading="lazy" alt="Front of the Newsheen board: eight LEDs around the edge, the ESP32-S3 in the middle, buttons on the left and the sensor header on the right">
+          <span style="left:58%;top:14%" aria-hidden="true">1</span>
+          <span style="left:50%;top:48%" aria-hidden="true">2</span>
+          <span style="left:8.5%;top:65%" aria-hidden="true">3</span>
+          <span style="left:64%;top:83%" aria-hidden="true">4</span>
+          <span class=add style="left:88%;top:37%" aria-hidden="true">9</span>
+          <span class=add style="left:26%;top:9.5%" aria-hidden="true">10</span>
+        </div>
+        <figcaption>The front, drawn from the KiCad board files. It's shown with the sensor header fitted and an IR receiver added.</figcaption>
+      </figure>
+      <figure>
+        <div class="pins">
+          <img src="assets/puck-bottom.webp" width="1000" height="1000" loading="lazy" alt="Back of the Newsheen board: USB-C, the solder-pad power interface, JP1 and the 3V3 regulator">
+          <span style="left:41%;top:10%" aria-hidden="true">5</span>
+          <span style="left:64%;top:92%" aria-hidden="true">6</span>
+          <span style="left:7%;top:77%" aria-hidden="true">7</span>
+          <span class=add style="left:75%;top:75%" aria-hidden="true">8</span>
+        </div>
+        <figcaption>The back, with USB-C, the power pads and JP1. The LoRa radio spot is empty, as it ships.</figcaption>
+      </figure>
+    </div>
+
+    <table>
+      <caption>On every Sheen</caption>
+      <thead class="sr"><tr><th scope="col">Number on the picture</th><th scope="col">Part</th><th scope="col">Pins</th></tr></thead>
+      <tbody>
+        <tr><td><b class="num">1</b></td><th scope="row"><div class="part"><b>8 LEDs</b><span>WS2812B ring, facing up through the lamp, driven through a 3V3 to 5V level shifter</span></div></th><td>GPIO&nbsp;16</td></tr>
+        <tr><td><b class="num">2</b></td><th scope="row"><div class="part"><b>ESP32-S3-WROOM-1</b><span>Dual-core 240 MHz, <span class="nw">Wi-Fi</span> and Bluetooth LE, 16&nbsp;MB flash, 2&nbsp;MB PSRAM (N16R2)</span></div></th><td></td></tr>
+        <tr><td><b class="num">3</b></td><th scope="row"><div class="part"><b>BOOT button</b><span>Hold it while plugging in to force download mode</span></div></th><td>GPIO&nbsp;0</td></tr>
+        <tr><td><b class="num">4</b></td><th scope="row"><div class="part"><b>Status LED</b></div></th><td>GPIO&nbsp;48</td></tr>
+        <tr><td><b class="num">5</b></td><th scope="row"><div class="part"><b>User button</b><span>Active-low</span></div></th><td>GPIO&nbsp;17</td></tr>
+        <tr><td><b class="num">6</b></td><th scope="row"><div class="part"><b>USB-C</b><span>Native USB</span></div></th><td>D-&nbsp;19, D+&nbsp;20</td></tr>
+        <tr><td><b class="num">7</b></td><th scope="row"><div class="part"><b>Power</b><span>USB-C, or external 5&nbsp;V through the <span class="nw">N-EXT</span> pad and the JP1 bridge</span></div></th><td></td></tr>
+      </tbody>
+    </table>
+
+    <div class="mods" id="lora">
+      <div>
+        <h2>Add hardware, add powers</h2>
+        <ul class="adds">
+          <li><b class="num add">8</b><div><h3>LoRa radio</h3><p>For Meshtastic, MeshCore, RNode and Reticulous. Your Sheen ships without one, and most builds don't need it. Solder in a Seeed Wio-SX1262, then attach a 915&nbsp;MHz antenna to the wire-antenna pad <strong>before you transmit</strong>.</p><p class="gpio">NSS&nbsp;10, SCK&nbsp;13, MOSI&nbsp;11, MISO&nbsp;12, NRST&nbsp;9, BUSY&nbsp;47, DIO1&nbsp;21, RF_SW&nbsp;14</p></div></li>
+          <li><b class="num add">9</b><div><h3>Mic or amp</h3><p>Both go on the sensor header, J3. An I²S mic lets WLEDkitty react to sound. A MAX98357A amp and a speaker let Newsheen Radio play.</p><p class="gpio">SDA&nbsp;35, SCL&nbsp;36, WS&nbsp;37, SCK&nbsp;38, SD&nbsp;39</p></div></li>
+          <li><b class="num add">10</b><div><h3>IR receiver</h3><p>A VS1838B lets you control WLEDkitty with a 21-key remote. The OUT leg goes in the square pad.</p><p class="gpio">GPIO&nbsp;4</p></div></li>
+        </ul>
+        <p>Not sure your soldering worked? <a href="vet/">Diagnose my cat</a> checks it from your browser.</p>
       </div>
-      <div style="margin-top:36px; display:grid; gap:12px;">
-        <details class="quirk quirk-pink">
-          <summary>!! Sheen quirks worth knowing</summary>
-          <div class="quirk-body">
-            <ol style="margin:6px 0 0; padding-left:20px; display:grid; gap:16px; font-size:14px;">
-              <li><strong style="color:#14181b;">Stuck flashing?</strong> Hold the <code class="chip">BOOT</code> button while you plug in USB, then release: that forces download mode. Hit CONNECT again.</li>
-              <li><strong style="color:#14181b;">Add-ons unlock builds.</strong> Newsheen Radio needs a MAX98357A amp and speaker on the J3 header; WLEDkitty's sound-reactive mode needs an I²S mic there, and its remote needs the IR receiver fitted.</li>
-            </ol>
-            <figure style="margin:18px 0 0;">
-              <img src="assets/photo-boot-button.jpg" alt="The BOOT button on the Newsheen board, circled in red, beside the 16 NEOPIXEL silkscreen label" style="width:100%; max-width:240px; display:block; margin:0 auto; border-radius:10px; border:1px solid #e2ddd0;">
-              <figcaption style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#98a09a; margin-top:8px; text-align:center;">Where to find the BOOT button (00_BOOT): hold it while plugging in to force download mode.</figcaption>
-            </figure>
-          </div>
-        </details>
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;" class="grid-3col">
-          <details class="quirk">
-            <summary>// bit pirate</summary>
-            <div class="quirk-body">Boots to the <code class="chip chip-sm">HIZ&gt;</code> prompt. Type <code class="chip chip-sm">help</code> for the 26 modes, or <code class="chip chip-sm">led</code> to light the ring from the CLI.</div>
-          </details>
-          <details class="quirk">
-            <summary>// meshtastic note</summary>
-            <div class="quirk-body">Meshtastic's USB is the binary client API, not a text log, so this monitor won't show readable output. Talk to it with the Meshtastic phone app over Bluetooth, or the web client at <code class="chip chip-sm">client.meshtastic.org</code>.</div>
-          </details>
-          <details class="quirk">
-            <summary>// rnode status</summary>
-            <div class="quirk-body">The pre-provisioned RNode answers <code class="chip chip-sm">rnodeconf --info PORT</code> straight away: no setup step.</div>
-          </details>
-        </div>
+      <figure>
+        <img src="assets/photo-board-top.webp" width="900" height="1196" loading="lazy" alt="The Newsheen board with an Adafruit I2S microphone on the sensor header and a coil LoRa antenna on the antenna pad">
+        <figcaption>An I²S mic on the sensor header and a LoRa antenna on its pad: sound-reactive WLED and mesh, added.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/photo-audio-amp.webp" width="900" height="1196" loading="lazy" alt="A MAX98357A I2S amplifier and a speaker wired to the Newsheen J3 header">
+        <figcaption>A MAX98357A amp and speaker on J3: what Newsheen Radio needs to make sound.</figcaption>
+      </figure>
+    </div>
+
+    <div class="shell">
+      <figure>
+        <img src="assets/photo-in-base.webp" width="900" height="1196" loading="lazy" alt="The Newsheen board glowing blue inside its purple 3D-printed base, with the mic and LoRa antenna fitted">
+      </figure>
+      <div class="prose">
+        <h2>Print it, build it, roll your own</h2>
+        <p>The board sits in a 3D-printed base under the translucent silicone lamp. Print the base, button and retaining ring (v4) yourself.</p>
+        <ul class="files">
+          <li><a href="https://github.com/RetiaLLC/Newsheen/tree/main/hardware/3d" target="_blank" rel="noopener">3D files</a>Printed base, button, retaining ring and board STLs</li>
+          <li><a href="https://github.com/RetiaLLC/Newsheen/blob/main/hardware/pinout.md" target="_blank" rel="noopener">Full pinout</a>Every GPIO, plus power and battery build notes</li>
+          <li><a href="https://github.com/RetiaLLC/Newsheen/releases/tag/v1.0.0" target="_blank" rel="noopener">Newsheen v1.0.0 release</a>Ready-to-flash factory files</li>
+          <li><a href="https://github.com/RetiaLLC" target="_blank" rel="noopener">Source code</a>Each firmware's repo has its own PlatformIO project with the board definition. The board is marked PUSHEEN PCBA V1 and is called <code>esp32_base_puck_v2</code> there</li>
+        </ul>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="firmware" style="border-top:1px solid #e2ddd0; background:#f2efe7;">
-    <div style="max-width:1140px; margin:0 auto; padding:80px 36px;">
-      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#00a35f; margin-bottom:10px;">[03] // firmware_catalog</div>
-      <h2 style="margin:0 0 14px; font-size:44px; color:#14181b; font-weight:800; letter-spacing:-1.5px;">Flash popular open-source projects</h2>
-      <p style="margin:0 0 40px; max-width:64ch; font-size:16px;">Select and switch between any of these officially supported projects, or upload your own. They're all mirrored from <a href="https://scriptkitty.sh" target="_blank" rel="noopener">scriptkitty.sh</a>; hit <strong style="color:#14181b;">flash</strong> to load one into the flasher above.</p>
-      <div id="catalog" style="border-top:1px solid #d5cfc0;"></div>
-      <div style="font-size:14px; margin-top:24px;">The Sheen is the ESP32-S3 Pusheen puck (<code class="chip">esp32_base_puck_v2</code>). Each build's <a href="https://github.com/RetiaLLC" target="_blank" rel="noopener">source repo</a> has its own PlatformIO project with the board definition if you want to roll your own.</div>
+<section class="night" id="links">
+  <div class="wrap">
+    <h2 class="big">Join the cool cats</h2>
+    <p class="lead">Come hang out on Discord, flash student builds and experiments, or send in your own.</p>
+    <div class="actions">
+      <a class="btn" href="https://discord.gg/cJHNswdSTz" target="_blank" rel="noopener">Join the Discord</a>
+      <a class="btn ghost" href="community/">Community projects</a>
     </div>
-  </section>
-
-  <section id="hardware" style="border-top:1px solid #e2ddd0;">
-    <div style="max-width:1140px; margin:0 auto; padding:80px 36px;">
-      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#00a35f; margin-bottom:10px;">[04] // hardware_and_pinout</div>
-      <h2 style="margin:0 0 44px; font-size:44px; color:#14181b; font-weight:800; letter-spacing:-1.5px;">Tech specs</h2>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start; margin-bottom:48px;" class="grid-2col">
-        <div style="display:grid; gap:11px; font-size:13.5px;">
-          <p style="margin:0 0 6px; font-size:13.5px; color:#5d6659;">Stock: an ESP32-S3, 8 LEDs, a button, and USB-C. The radio, IR receiver, and mic/amp are footprints you populate to add capabilities.</p>
-          <div style="display:grid; grid-template-columns:104px 1fr; gap:14px;"><span class="spec-k">MCU</span><span><strong style="color:#14181b;">ESP32-S3-WROOM-1</strong>: dual-core 240 MHz · WiFi + BLE · 16 MB flash · 2 MB PSRAM (N16R2) · native USB-C</span></div>
-          <div style="display:grid; grid-template-columns:104px 1fr; gap:14px;"><span class="spec-k">LEDS</span><span><strong style="color:#14181b;">8× WS2812B ring</strong>: top-facing, through the translucent lamp · GPIO 16 (via a 3V3→5V level shifter) · status LED on GPIO 48</span></div>
-          <div style="display:grid; grid-template-columns:104px 1fr; gap:14px;"><span class="spec-k">INPUT</span><span><strong style="color:#14181b;">User button</strong>: GPIO 17, active-low · BOOT on GPIO 0</span></div>
-          <div style="display:grid; grid-template-columns:104px 1fr; gap:14px;"><span class="spec-k">POWER</span><span><strong style="color:#14181b;">USB-C, or 5 V external</strong>: external 5 V via the N-EXT pad + JP1 bridge (see below)</span></div>
-          <div style="display:grid; grid-template-columns:104px 1fr; gap:14px;"><span class="spec-k">+ RADIO</span><span><em style="color:#8a5a00;">add-on</em>: Seeed Wio-SX1262 LoRa (915 MHz, wire-antenna pad) for the mesh builds</span></div>
-          <div style="display:grid; grid-template-columns:104px 1fr; gap:14px;"><span class="spec-k">+ IR</span><span><em style="color:#8a5a00;">add-on</em>: VS1838B receiver on GPIO 4 for the 21-key remote (OUT leg in the square pad)</span></div>
-          <div style="display:grid; grid-template-columns:104px 1fr; gap:14px;"><span class="spec-k">+ AUDIO</span><span><em style="color:#8a5a00;">add-on</em>: J3 header: an I²S mic (sound-reactive), or a MAX98357A amp + speaker for Newsheen Radio</span></div>
-        </div>
-        <div style="border-radius:14px; background:#0c1310; overflow:hidden; box-shadow:0 20px 50px -18px rgba(20,24,27,0.4);">
-          <div style="display:flex; align-items:center; gap:8px; padding:10px 16px; border-bottom:1px solid #1c2a24; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#5a7a68;">
-            <span style="width:9px; height:9px; border-radius:50%; background:#ff5566;"></span>
-            <span style="width:9px; height:9px; border-radius:50%; background:#ffb454;"></span>
-            <span style="width:9px; height:9px; border-radius:50%; background:#3dffa0;"></span>
-            <span style="margin-left:8px;">$ cat pinout.map: the ones you'll reach for</span>
-          </div>
-          <pre style="margin:0; padding:18px 20px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; line-height:1.75; color:#8fb8a3; overflow:auto;"># stock
-leds      8× WS2812B ring ── GPIO 16   (via 3V3→5V level shifter)
-button    user ───────────── GPIO 17   BOOT ── GPIO 0
-status    LED ────────────── GPIO 48
-usb       native S3 ──────── D- 19 · D+ 20
-power     N-EXT pad + JP1 bridge for external 5 V
-
-# add-on footprints (populate to enable)
-ir rx     VS1838B ────────── GPIO 4    (OUT leg in the square pad)
-mic/i2c   SDA 35 · SCL 36 · I²S WS 37 · SCK 38 · SD 39   (J3 header)
-lora      SX1262: NSS 10 · SCK 13 · MOSI 11 · MISO 12
-          NRST 9 · BUSY 47 · DIO1 21 · RF_SW 14</pre>
-        </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:8px 0 40px;" class="grid-2col">
-        <figure style="margin:0; background:#fff; border:1px solid #e2ddd0; border-radius:14px; padding:18px;">
-          <img src="assets/puck-top.png" alt="Top render of the Newsheen board: eight WS2812B LEDs around the edge, the ESP32-S3 in the center, the sensor header and buttons" style="width:100%; display:block;">
-          <figcaption style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#98a09a; margin-top:10px; text-align:center;">front: rendered from the KiCad board (radio shown unpopulated, as it ships)</figcaption>
-        </figure>
-        <figure style="margin:0; background:#fff; border:1px solid #e2ddd0; border-radius:14px; padding:18px;">
-          <img src="assets/puck-bottom.png" alt="Bottom render of the Newsheen board: USB-C, the solder-pad power interface, JP1, and the 3V3 regulator" style="width:100%; display:block;">
-          <figcaption style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#98a09a; margin-top:10px; text-align:center;">back: USB-C, the power pads, and JP1</figcaption>
-        </figure>
-      </div>
-
-      <h3 style="margin:0 0 6px; font-size:24px; color:#14181b; font-weight:800; letter-spacing:-0.6px;">Add hardware, add powers</h3>
-      <p style="margin:0 0 16px; max-width:64ch; font-size:15px;">The Sheen is ready to mod. Populate the sensor header, antenna pad, and IR spot to unlock new projects.</p>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:0 0 56px;" class="grid-2col">
-        <figure style="margin:0; background:#fff; border:1px solid #e2ddd0; border-radius:14px; padding:14px; display:flex; flex-direction:column;">
-          <div style="aspect-ratio:4/3; overflow:hidden; border-radius:8px;">
-            <img src="assets/photo-board-top.jpg" alt="The Newsheen board with an Adafruit I2S microphone on the sensor header and a coil LoRa antenna on the antenna pad" style="width:100%; height:100%; object-fit:cover; display:block;">
-          </div>
-          <figcaption style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#98a09a; margin-top:12px;">An I²S mic on the sensor header and a LoRa antenna on the pad: sound-reactive WLED and mesh, added.</figcaption>
-        </figure>
-        <figure style="margin:0; background:#fff; border:1px solid #e2ddd0; border-radius:14px; padding:14px; display:flex; flex-direction:column;">
-          <div style="aspect-ratio:4/3; overflow:hidden; border-radius:8px;">
-            <img src="assets/photo-audio-amp.jpg" alt="A MAX98357A I2S amplifier and a speaker wired to the Newsheen J3 header" style="width:100%; height:100%; object-fit:cover; display:block;">
-          </div>
-          <figcaption style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#98a09a; margin-top:12px;">A MAX98357A amp and speaker on J3: what Newsheen Radio needs to make sound.</figcaption>
-        </figure>
-      </div>
-
-      <h3 style="margin:0 0 6px; font-size:24px; color:#14181b; font-weight:800; letter-spacing:-0.6px;">The shell &amp; case files</h3>
-      <p style="margin:0 0 20px; max-width:64ch; font-size:15px;">The puck sits in a 3D-printed base under the translucent silicone lamp. Download the printable base, button, and retaining ring (v4) from the Newsheen repo.</p>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:center;" class="grid-2col">
-        <figure style="margin:0; background:#fff; border:1px solid #e2ddd0; border-radius:14px; padding:14px;">
-          <div style="aspect-ratio:4/3; overflow:hidden; border-radius:8px;">
-            <img src="assets/photo-in-base.jpg" alt="The Newsheen board glowing blue inside its purple 3D-printed base, with the mic and LoRa antenna fitted" style="width:100%; height:100%; object-fit:cover; display:block;">
-          </div>
-        </figure>
-        <div style="display:grid; gap:12px;">
-          <a href="https://github.com/RetiaLLC/Newsheen/tree/main/hardware/3d" target="_blank" rel="noopener" class="dl-row">→ hardware/3d<span>printed base + button + retaining ring + board STLs</span></a>
-          <a href="https://github.com/RetiaLLC/Newsheen/blob/main/hardware/pinout.md" target="_blank" rel="noopener" class="dl-row">→ hardware/pinout.md<span>full GPIO map, power and battery build notes</span></a>
-          <a href="https://github.com/RetiaLLC/Newsheen/releases/tag/v1.0.0" target="_blank" rel="noopener" class="dl-row">→ Newsheen v1.0.0 release<span>ready-to-flash factory bins</span></a>
-        </div>
-      </div>
+    <ul class="files four">
+      <li><a href="https://retia.io" target="_blank" rel="noopener">Get your own Sheen</a>The Newsheen cat lamp on the Retia store</li>
+      <li><a href="https://scriptkitty.sh" target="_blank" rel="noopener">scriptkitty.sh</a>Retia's browser flasher for the whole hardware family</li>
+      <li><a href="https://github.com/RetiaLLC/Newsheen" target="_blank" rel="noopener">The Newsheen repo</a>3D-printed base, pinout and IR-remote firmware</li>
+      <li><a href="https://github.com/skickar/catlamp.site" target="_blank" rel="noopener">This site's source</a>Found a mistake? Fix it here</li>
+    </ul>
+    <p class="fine">Firmware sources: <a href="https://github.com/RetiaLLC/WLEDkitty" target="_blank" rel="noopener">WLEDkitty</a>, <a href="https://github.com/RetiaLLC/NewsheenRadio" target="_blank" rel="noopener">Newsheen Radio</a>, <a href="https://github.com/RetiaLLC/ScriptkittyMeshtastic" target="_blank" rel="noopener">Meshtastic</a>, <a href="https://github.com/RetiaLLC/MeshCore" target="_blank" rel="noopener">MeshCore</a>, <a href="https://github.com/RetiaLLC/ESP32-Bus-Pirate" target="_blank" rel="noopener">Bit Pirate</a>, <a href="https://github.com/RetiaLLC/hw-newsheen-puck" target="_blank" rel="noopener">Reticulous</a>. Each firmware above links to its own source.</p>
+    <div class="litter" aria-hidden="true">
+      <span class="mini"><img src="assets/cats/yellow.webp" width="640" height="835" loading="lazy" alt=""><svg viewBox="0 0 300 392"><use href="assets/cats/outfits.svg#radio"/></svg></span>
+      <span class="mini"><img src="assets/cats/green.webp" width="640" height="835" loading="lazy" alt=""><svg viewBox="0 0 300 392"><use href="assets/cats/outfits.svg#meshtastic"/></svg></span>
+      <span class="mini"><img src="assets/cats/pink.webp" width="640" height="835" loading="lazy" alt=""><svg viewBox="0 0 300 392"><use href="assets/cats/outfits.svg#wled"/></svg></span>
+      <span class="mini"><img src="assets/cats/orange.webp" width="640" height="835" loading="lazy" alt=""><svg viewBox="0 0 300 392"><use href="assets/cats/outfits.svg#bitpirate"/></svg></span>
+      <span class="mini"><img src="assets/cats/cream.webp" width="640" height="835" loading="lazy" alt=""><svg viewBox="0 0 300 392"><use href="assets/cats/outfits.svg#circuitpython"/></svg></span>
     </div>
-  </section>
+  </div>
+  </div>
+</section>
+</main>
 
-  <section id="links" style="border-top:1px solid #e2ddd0; background:#14181b;">
-    <div style="max-width:1140px; margin:0 auto; padding:80px 36px 48px;">
-      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#3dffa0; margin-bottom:10px;">[05] // community_and_links</div>
-      <h2 style="margin:0 0 36px; font-size:44px; color:#faf9f5; font-weight:800; letter-spacing:-1.5px;">Join the cool cats</h2>
-      <div style="display:grid; gap:14px; font-size:15px; color:#9aa5a0;">
-        <div><span style="color:#ff4fd8; font-family:'IBM Plex Mono',monospace;">-&gt;</span> <a href="https://retia.io" target="_blank" rel="noopener" class="link-lit">get your own Sheen</a>: the Newsheen cat-lamp puck on the Retia store</div>
-        <div><span style="color:#ff4fd8; font-family:'IBM Plex Mono',monospace;">-&gt;</span> <a href="https://scriptkitty.sh" target="_blank" rel="noopener" class="link-lit">scriptkitty.sh</a>: Retia's browser flasher for the whole hardware family</div>
-        <div><span style="color:#ff4fd8; font-family:'IBM Plex Mono',monospace;">-&gt;</span> <a href="https://github.com/RetiaLLC/Newsheen" target="_blank" rel="noopener" class="link-lit">github.com/RetiaLLC/Newsheen</a>: the board: 3D-printed base, pinout, IR-remote firmware (<a href="https://github.com/RetiaLLC/Newsheen/releases/tag/v1.0.0" target="_blank" rel="noopener" class="link-lit">v1.0.0 release</a>)</div>
-        <div><span style="color:#ff4fd8; font-family:'IBM Plex Mono',monospace;">-&gt;</span> firmware sources: <a href="https://github.com/RetiaLLC/WLEDkitty" target="_blank" rel="noopener" class="link-lit">WLEDkitty</a> · <a href="https://github.com/RetiaLLC/NewsheenRadio" target="_blank" rel="noopener" class="link-lit">NewsheenRadio</a> · <a href="https://github.com/RetiaLLC/ScriptkittyMeshtastic" target="_blank" rel="noopener" class="link-lit">Meshtastic</a> · <a href="https://github.com/RetiaLLC/MeshCore" target="_blank" rel="noopener" class="link-lit">MeshCore</a> · <a href="https://github.com/RetiaLLC/ESP32-Bus-Pirate" target="_blank" rel="noopener" class="link-lit">Bit Pirate</a> · <a href="https://github.com/RetiaLLC/hw-newsheen-puck" target="_blank" rel="noopener" class="link-lit">Reticulous</a></div>
-        <div><span style="color:#ff4fd8; font-family:'IBM Plex Mono',monospace;">-&gt;</span> <a href="https://github.com/skickar/catlamp.site" target="_blank" rel="noopener" class="link-lit">github.com/skickar/catlamp.site</a>: this site's source</div>
-        <div><span style="color:#ff4fd8; font-family:'IBM Plex Mono',monospace;">-&gt;</span> <a href="https://discord.gg/cJHNswdSTz" target="_blank" rel="noopener" class="link-lit">Retia Discord server</a>: come hang with the cool cats</div>
-      </div>
-      <footer style="margin-top:64px; padding-top:24px; border-top:1px solid #2a322d; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#5a655f; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-        <span># the Newsheen, by <a href="https://retia.io" target="_blank" rel="noopener" class="link-static">Retia LLC</a><br># made in the USA by real catboys and catgirls, with ♥ and whiskers</span>
-        <span>$ echo "stay curious, stay pawsitive" &amp;&amp; exit 0</span>
-      </footer>
+<footer class="foot">
+  <div class="wrap">
+    <p>The Newsheen, by <a href="https://retia.io" target="_blank" rel="noopener">Retia LLC</a>. Made in the USA by real catboys and catgirls, with love and whiskers.</p>
+    <p><code>$ echo "stay curious, stay pawsitive" &amp;&amp; exit 0</code></p>
+  </div>
+</footer>
+
+<dialog id="ask" aria-labelledby="ask-title" aria-describedby="ask-lead ask-items ask-warn">
+  <form method="dialog">
+    <h2 id="ask-title"></h2>
+    <p id="ask-lead"></p>
+    <ul id="ask-items"></ul>
+    <p id="ask-warn"></p>
+    <div class="ask-actions">
+      <button class="btn small ghost" value="no" autofocus>Cancel</button>
+      <button class="btn small" value="yes" id="ask-ok"></button>
     </div>
-  </section>
-  </div><!-- /.content -->
-</div>
+  </form>
+</dialog>
+<script src="flasher.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

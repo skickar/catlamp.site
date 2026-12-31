@@ -31,7 +31,9 @@ Re-mirror from scriptkitty.sh and refresh the pinned hashes:
 ```bash
 # for each id: curl https://scriptkitty.sh/firmware/<id>.bin -o firmware/<id>.bin
 # then recompute sha256 and update manifest.json
-git add firmware manifest.json && git commit -m "refresh firmware" && git push
+# and add the build to vet/images.json, so Diagnose can name it. Its key is the app's own hash:
+#   xxd -p -s 0x100b0 -l 32 -c 32 firmware/<id>.bin
+git add firmware manifest.json vet/images.json && git commit -m "refresh firmware" && git push
 ```
 
 Pages rebuilds in ~30–60 s.

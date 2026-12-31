@@ -5,86 +5,168 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diagnose my cat · Newsheen</title>
-<meta name="description" content="A soldering check-up for the Newsheen cat lamp, straight from the browser: rest levels on every pin, solder bridges, the LoRa radio's ID, whether the antenna is on, the I2C header, and whether the firmware boots. Nothing is written to flash.">
+<meta name="description" content="A soldering check-up for the Newsheen cat lamp, straight from the browser: rest levels on its pins, solder bridges, the LoRa radio's ID, whether the antenna is on, the I²C header, and whether the firmware boots. Nothing is written to flash.">
+<meta name="theme-color" content="#052324">
 <meta property="og:title" content="Diagnose my cat · Newsheen">
 <meta property="og:description" content="A soldering check-up for your Sheen, from the browser. Nothing is written to flash.">
 <meta property="og:url" content="https://catlamp.site/vet/">
+<meta property="og:image" content="https://www.catlamp.site/assets/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="preload" href="../vendor/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/fonts/bagelfatone.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../vendor/fonts.css">
-<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="vet.css">
+<noscript><style>.needs-js { display: none; }</style></noscript>
 </head>
 <body>
-<div id="top" style="font-family:'Archivo',sans-serif; background:#faf9f5; color:#3c443f; min-height:100vh; font-size:15px; line-height:1.65;">
+<a class="skip" href="#main">Skip to content</a>
 
-  <nav id="topnav" style="position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:20px; padding:14px 36px; background:rgba(250,249,245,0.94); backdrop-filter:blur(8px); border-bottom:1px solid #e2ddd0;">
-    <a href="../" class="nav-word" style="font-family:'IBM Plex Mono',monospace; font-weight:600; color:#14181b; font-size:15px; text-decoration:none;">=^..^= <span style="color:#00a35f;">NEWSHEEN</span></a>
-    <div style="display:flex; gap:22px; align-items:center; flex-wrap:wrap; font-size:14px; font-weight:600; margin-left:auto;">
-      <a href="../" class="nav-link">&larr; Back to Newsheen</a>
-      <a href="../community/" class="nav-link">Community projects</a>
-      <a href="https://scriptkitty.sh" target="_blank" rel="noopener" class="nav-link">All Retia flashers</a>
-      <a href="../#flash" class="btn-dark" style="font-size:13px; padding:9px 18px; border-radius:8px;">[ flash ]</a>
-    </div>
-  </nav>
+<nav class="nav" aria-label="Main">
+  <a class="logo" href="../"><span aria-hidden="true">=^..^=</span> Newsheen</a>
+  <div class="nav-links">
+    <a href="../#flash">Firmware</a>
+    <a href="../#hardware">Hardware</a>
+    <a href="../community/">Community</a>
+    <a href="../vet/" aria-current="page">Diagnose<span class="wide"> my cat</span></a>
+  </div>
+  <a class="btn small ghost" href="https://retia.io" target="_blank" rel="noopener">Get a Sheen</a>
+</nav>
 
-  <header class="vet-wrap vet-hero" id="vetHero" data-phase="idle">
-    <div>
-      <div class="vet-kicker">// vet · a soldering check-up</div>
-      <h1 class="vet-h1">Diagnose <span class="mark">my cat</span></h1>
-      <p class="vet-sub">Built a Sheen, or added a radio, and want to know it's soldered right? Plug it in over USB-C. The vet looks at every pin the way a multimeter would, checks neighbouring pins for solder bridges, asks the LoRa radio to identify itself, listens for the antenna, scans the sensor header, then reboots the board and watches its firmware come up. <strong>Nothing is written to flash</strong> &mdash; whatever is on your cat stays on your cat.</p>
-      <div class="vet-note"><div class="vet-note-head">=^..^= what you need</div><div>A desktop browser that speaks Web Serial (<b>Chrome</b> or <b>Edge</b>), a data USB-C cable, and your Sheen. If it doesn't answer, hold <b>BOOT</b> while plugging it in.</div></div>
+<main id="main">
+
+<header class="hero page vet-hero" id="vetHero" data-phase="idle">
+  <h1>Diagnose my cat</h1>
+  <p class="intro">Built a Sheen, or added a radio? Plug it in and this page checks your soldering from the browser. It's the same check-up Retia runs on the bench before a Sheen ships.</p>
+  <div id="unsupported" class="notice" hidden>
+    <strong>This browser can't reach your Sheen.</strong> Open this page in Chrome, Edge or a recent Firefox on a computer. It needs Web Serial.
+  </div>
+  <noscript><p class="notice"><strong>The check-up needs JavaScript.</strong> Turn it on and reload the page.</p></noscript>
+
+  <div class="exam" id="exam" tabindex="-1">
+    <div class="pod" aria-hidden="true">
+      <svg viewBox="0 -56 400 580">
+        <path class="ring" d="M38 404A162 27 0 0 1 362 404"/>
+        <path class="side" d="M42 404V484A158 27 0 0 0 358 484V404z"/>
+        <ellipse class="plate" cx="200" cy="404" rx="158" ry="27"/>
+        <path class="air" d="M62 404V188A138 138 0 0 1 338 188V404A138 22 0 0 1 62 404z"/>
+        <path class="cone back p-rework" d="M68 186C76 128 128 102 200 102S324 128 332 186L286 280H114z"/>
+      </svg>
+      <img class="p-asleep" src="../assets/cats/asleep.webp" width="640" height="835" alt="">
+      <img class="p-healthy" src="../assets/cats/green.webp" width="640" height="835" alt="">
+      <img class="p-check" src="../assets/cats/yellow.webp" width="640" height="835" alt="">
+      <img class="p-rework" src="../assets/cats/red.webp" width="640" height="835" alt="">
+      <svg viewBox="0 -56 400 580">
+        <g class="cone p-rework"><path d="M68 186C84 232 134 254 200 254S316 232 332 186L292 272C274 292 240 300 200 300S126 292 108 272z"/><path class="seam" d="M262 246l-14 46"/></g>
+        <path class="glass" d="M62 404V188A138 138 0 0 1 338 188V404A138 22 0 0 1 62 404z"/>
+        <path class="shine" d="M84 262V190A116 116 0 0 1 126 100"/>
+        <path class="ring" d="M38 404A162 27 0 0 0 362 404"/>
+        <path class="screen" d="M100 447Q200 461 300 447V481Q200 495 100 481z"/>
+        <path class="trace" d="M104 468h22l7-6 7 6h8l5 4 9-22 10 30 7-12h20l7-6 7 6h6l5 4 9-22 10 30 7-12h9"/><path class="beat" pathLength="100" d="M104 468h22l7-6 7 6h8l5 4 9-22 10 30 7-12h20l7-6 7 6h6l5 4 9-22 10 30 7-12h9"/>
+        <g class="badge"><circle cx="284" cy="468" r="17"/><path class="p-healthy" d="M284 478c-7-5-11-9-11-14a5.5 5.5 0 0 1 11-2 5.5 5.5 0 0 1 11 2c0 5-4 9-11 14z"/><path class="p-check" d="M284 459v10M284 476.5v.1"/><path class="p-rework" d="M278 462l12 12M290 462l-12 12"/></g>
+        <g class="sign"><path d="M200 40v8"/><path d="M182.5-44.5h35v23h23v35h-23v23h-35v-23h-23v-35h23z"/><path class="paw" d="M200-6c-9 0-17 9-17 16 0 6 5 8 9 8 3 0 5-1 8-1s5 1 8 1c4 0 9-2 9-8 0-7-8-16-17-16z"/><g class="paw"><ellipse cx="181" cy="-6" rx="5" ry="7" transform="rotate(-22 181 -6)"/><ellipse cx="192.5" cy="-18" rx="5.5" ry="8"/><ellipse cx="207.5" cy="-18" rx="5.5" ry="8"/><ellipse cx="219" cy="-6" rx="5" ry="7" transform="rotate(22 219 -6)"/></g></g>
+      </svg>
+      <pre id="heroCat"></pre>
     </div>
-    <div class="vet-console">
-      <pre class="vet-cat" id="heroCat" aria-hidden="true"></pre>
-      <div class="vet-state">
-        <div class="vet-state-title" id="heroTitle">Ready when you are</div>
-        <div class="vet-state-sub" id="heroSub">Plug in your Sheen and press Diagnose.</div>
+    <div class="vet-state needs-js" id="result" role="group" aria-labelledby="heroTitle" aria-describedby="heroSub" tabindex="-1">
+      <p class="vet-state-title" id="heroTitle">Ready when you are</p>
+      <p id="heroSub">Plug in your Sheen and press Diagnose.</p>
+    </div>
+    <div class="vet-bar" id="heroBar" role="progressbar" aria-label="Check-up progress" aria-valuemin="0" aria-valuemax="100" hidden><div class="vet-bar-fill" id="heroBarFill"></div></div>
+    <div id="status" class="banner" tabindex="-1" hidden></div>
+    <button class="btn small ghost" id="stop" type="button">Stop</button>
+    <p class="sr" id="say" role="status"></p>
+  </div>
+
+  <div class="setup needs-js">
+    <fieldset>
+      <legend>What have you added?</legend>
+      <p class="fine">Tick only what's soldered onto your Sheen. It ships without these, so with nothing added you can leave them empty.</p>
+      <div id="parts" class="vet-parts">
+        <label class="ctl ctl-check"><input type="checkbox" data-part="radio"><span>LoRa radio</span><small>Wio-SX1262</small></label>
+        <label class="ctl ctl-check"><input type="checkbox" data-part="ir"><span>IR receiver</span></label>
+        <label class="ctl ctl-check"><input type="checkbox" data-part="amp"><span>Amp and speaker</span><small>MAX98357A</small></label>
+        <label class="ctl ctl-check"><input type="checkbox" data-part="mic"><span>Microphone</span><small>I²S type</small></label>
       </div>
+      <p class="fine" id="ir-note">Have an IR remote ready. Near the end you get 8 seconds to point it at the cat and hold a button. No remote? <button class="link" id="ir-skip" type="button">Skip that test</button></p>
+      <p class="fine" id="ir-off">The remote test is off, so your IR receiver won't be tested. <button class="link" id="ir-keep" type="button">Turn it on</button></p>
+    </fieldset>
+    <p class="plug">Plug your Sheen in with a USB-C cable that carries data.</p>
+    <button class="btn" id="diagnose" type="button">Diagnose my cat</button>
+    <p class="fine">Nothing is written to your Sheen, so its firmware and settings stay as they are.</p>
+  </div>
+
+  <div id="report" class="vet-report" hidden>
+    <div class="vet-summary" id="summary"></div>
+    <div id="checks"></div>
+    <div class="vet-next">
+      <p class="if-found">Stuck, or not comfortable soldering? Copy the report and ask on <a href="https://discord.gg/cJHNswdSTz" target="_blank" rel="noopener">Discord</a>. The pins and parts are in <a href="../#hardware">Hardware</a>.</p>
+      <p class="if-healthy">It can't see whether the LEDs light or a speaker plays. Still not right? <a href="../#flash">Flash the firmware again</a>, or copy the report and ask on <a href="https://discord.gg/cJHNswdSTz" target="_blank" rel="noopener">Discord</a>.</p>
+      <p class="if-healthy">Ready for something new? <a href="../#flash">Pick a firmware</a> or see <a href="../#hardware">what you can add</a>.</p>
     </div>
-  </header>
-
-  <main class="vet-wrap">
-    <div id="unsupported" class="banner banner-warn" hidden>
-      <strong>This browser can't reach serial devices.</strong>
-      The vet needs the Web Serial API &mdash; use a desktop browser that supports it (<b>Chrome</b>, <b>Edge</b>, or <b>Firefox</b> with Web Serial enabled).
+    <div class="vet-actions">
+      <button class="btn small" id="again" type="button">Diagnose again</button>
+      <button class="btn small ghost" id="copy" type="button">Copy report</button>
+      <button class="btn small ghost" id="change" type="button">Change what you've added</button>
     </div>
+  </div>
+</header>
 
-    <section class="vet-controls" aria-label="Exam options">
-      <label class="ctl">Patient
-        <select id="protocol"><option value="auto">Auto (identify the board)</option></select>
-      </label>
-      <span id="parts" class="vet-parts"></span>
-      <label class="ctl ctl-check" title="After the exam, reboot the board into its firmware and read the console for a few seconds"><input type="checkbox" id="bootCheck" checked> Boot check</label>
-      <label class="ctl ctl-check" title="Blink the board's debug LED during the exam so you can see it's alive"><input type="checkbox" id="blink" checked> Blink LED</label>
-      <label class="ctl ctl-check" title="After the pin checks, listen on the IR receiver for 8 s while you hold a remote at the board"><input type="checkbox" id="irTest" checked> IR remote test</label>
-      <button class="vet-go" id="diagnose" type="button">[ diagnose ]</button>
-    </section>
-    <div class="vet-bar" id="heroBar" hidden><div class="vet-bar-fill" id="heroBarFill"></div></div>
-
-    <div id="status" class="banner banner-detect" hidden></div>
-
-    <section id="report" class="vet-report" hidden>
-      <div class="vet-summary" id="summary"></div>
-      <div id="checks"></div>
-      <div class="vet-actions">
-        <button class="btn-outline vet-btn" id="copy" type="button">Copy report</button>
-        <button class="btn-dark vet-btn" id="again" type="button">Diagnose again</button>
-      </div>
-    </section>
-
-    <p class="vet-foot"><b>What the vet can see:</b> rest levels with only the chip's own pull resistors, whether neighbouring module pins are shorted, whether the LoRa radio answers over SPI and hears anything through its antenna, I2C pull-ups and devices, the flash and PSRAM fitted, and how the board boots. <b>What it can't:</b> LEDs lighting, speakers, anything that needs firmware timing &mdash; for those it hands you the running firmware's own controls when it recognises it. It only reads memory, toggles pins the way a multimeter would, and resets the board. Flash and eFuses are never written.</p>
-  </main>
-
-  <footer style="border-top:1px solid #e2ddd0; background:#14181b;">
-    <div style="max-width:1080px; margin:0 auto; padding:40px 36px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#5a655f; display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px;">
-      <span># the Newsheen, <a href="../" class="link-static">catlamp.site</a> · vet clinic<br># the same check-up Retia runs on the bench before a Sheen ships</span>
-      <span>$ echo "stay curious, stay pawsitive" &amp;&amp; exit 0</span>
+<section class="hill needs-js">
+  <div class="wrap"><div class="pick">
+    <dl class="facts">
+      <dt>Works in</dt><dd>Chrome, Edge or a recent Firefox on a computer</dd>
+      <dt>No answer?</dt><dd id="boot">Hold <strong>BOOT</strong> while you plug it in, then try again.
+        <figure class="boot">
+          <img src="../assets/photo-boot-button.webp" width="1000" height="817" loading="lazy" alt="The BOOT button on the Newsheen board, circled in pink, beside the 16 NEOPIXEL label">
+          <figcaption>The BOOT button is marked 00_BOOT.</figcaption>
+        </figure></dd>
+    </dl>
+    <div class="more">
+      <details><summary>Check-up options</summary><div class="options">
+        <label class="ctl-check"><input type="checkbox" id="bootCheck" checked><span><b>Boot check</b>Restarts the board at the end and reads its console for a few seconds while the firmware comes up.</span></label>
+        <label class="ctl-check"><input type="checkbox" id="blink" checked><span><b>Blink the LED</b>Blinks the board's status LED during the check-up, so you can see it's alive.</span></label>
+        <label class="ctl-check"><input type="checkbox" id="irTest" checked><span><b>IR remote test</b>Listens on the IR receiver for 8 seconds after the pin checks, while you hold a button on a remote.</span></label>
+        <p class="field-row"><label for="protocol">Board</label> <select id="protocol"><option value="auto">Auto (identify the board)</option></select></p>
+      </div></details>
     </div>
-  </footer>
-</div>
+  </div></div>
+</section>
+
+<section class="day" id="checks-list">
+  <div class="wrap">
+    <h2 class="big">What the vet looks at</h2>
+    <p class="lead">It works through the board in this order. It only reads memory, nudges pins gently to see how they respond, and restarts the board. Flash and eFuses are never written.</p>
+    <ol class="looks">
+      <li><h3>Chip and memory</h3><p>Which chip, flash and PSRAM are fitted.</p></li>
+      <li><h3>Pins</h3><p>The level each pin it can reach rests at, the way a multimeter would read it, using only the chip's own pull resistors.</p></li>
+      <li><h3>Solder bridges</h3><p>Whether neighbouring pins on the module are shorted together.</p></li>
+      <li><h3>LoRa radio and antenna</h3><p>Whether the radio answers over SPI and identifies itself, and whether it hears anything through its antenna. It only listens.</p></li>
+      <li><h3>Sensor header</h3><p>I²C pull-ups, and any devices connected to it.</p></li>
+      <li><h3>Firmware</h3><p>Which firmware is installed. The board's status LED blinks here too.</p></li>
+      <li><h3>IR remote</h3><p>If you've added an IR receiver, whether it hears a remote.</p></li>
+      <li><h3>Start-up</h3><p>Whether the firmware boots after a restart.</p></li>
+    </ol>
+    <div class="cannot">
+      <h2>What it can't check</h2>
+      <p>LEDs lighting, and anything else that needs firmware timing. An amp and speaker can only be tested while Newsheen Radio is running: the vet then gives you a link that plays a tune. A microphone needs a test firmware that isn't on this site.</p>
+      <p>Want to put firmware on it? Go to <a href="../#flash">Firmware</a>. Other Retia boards have their own flashers on <a href="https://scriptkitty.sh" target="_blank" rel="noopener">scriptkitty.sh</a>.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>The vet clinic for the Newsheen, <a href="../">catlamp.site</a>.</p>
+    <p><code>$ echo "stay curious, stay pawsitive" &amp;&amp; exit 0</code></p>
+  </div>
+</footer>
 <script type="module" src="vet.js"></script>
+<script type="module" src="page.js"></script>
 </body>
 </html>
