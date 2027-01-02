@@ -1,94 +1,164 @@
-/* Vet clinic ("Diagnose my cat"): everything vet.js renders, on the site's light theme.
-   Static layout + type for nav/footer live inline in index.html, same as the rest of the site. */
+html { overflow-anchor: none; } /* or a finished report scrolls itself out of view */
 
-.mark { background: linear-gradient(transparent 66%, #86e6bd 66%, #86e6bd 96%, transparent 96%); padding: 0 3px; }
-[hidden] { display: none !important; }
-.link-static { color: #3dffa0; text-decoration: none; }
-.link-static:hover { text-decoration: underline; }
+/* Vet clinic ("Diagnose my cat"). Colours, type and buttons come from ../site.css; this file
+   styles the patient and everything vet.js writes (classes banner-*, vet-*, tag-*, verdict-*). */
 
-.vet-wrap { max-width: 1080px; margin: 0 auto; padding: 0 36px; box-sizing: border-box; }
-.vet-hero { padding: 52px 36px 30px; display: grid; grid-template-columns: 1fr 300px; gap: 44px; align-items: start; }
-.vet-kicker { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #00a35f; margin-bottom: 12px; }
-.vet-h1 { margin: 0 0 14px; font-size: 52px; line-height: 1.02; color: #14181b; font-weight: 900; letter-spacing: -1.8px; }
-.vet-sub { margin: 0 0 22px; max-width: 64ch; font-size: 17px; }
-.vet-sub strong { color: #14181b; }
-.vet-note { background: #eefaf3; border: 1px solid #00a35f; border-left-width: 4px; border-radius: 10px; padding: 14px 18px; max-width: 64ch; font-size: 14px; color: #2e5a44; }
-.vet-note b { color: #14181b; }
-.vet-note-head { font-family: 'IBM Plex Mono', monospace; color: #00834c; font-weight: 600; font-size: 13px; margin-bottom: 5px; }
+.vet-hero { padding-block: 26px 96px; }
+.vet-hero h1 { font-size: clamp(2.8rem, 4.8vw, 4.3rem); }
+.vet-hero .intro { max-width: 66ch; margin-top: 20px; }
+.vet-hero .notice { max-width: 640px; margin: 20px auto 0; }
 
-/* the patient card: ASCII cat + one-line state, recoloured by exam phase */
-.vet-console { position: sticky; top: 84px; background: #fff; border: 1px solid #e2ddd0; border-radius: 14px; padding: 22px 20px 18px; text-align: center; transition: background .3s, border-color .3s; }
-.vet-cat { font-family: 'IBM Plex Mono', monospace; font-size: 24px; line-height: 1.15; color: #14181b; margin: 0 0 12px; white-space: pre; }
-.vet-state-title { font-weight: 700; font-size: 16px; color: #14181b; text-wrap: balance; }
-.vet-state-sub { font-size: 13px; color: #5d6659; margin-top: 4px; line-height: 1.5; }
-.vet-hero[data-phase="working"] .vet-console { border-color: #86e6bd; }
-.vet-hero[data-phase="healthy"] .vet-console { background: #eefaf3; border-color: #00a35f; }
-.vet-hero[data-phase="healthy"] .vet-cat, .vet-hero[data-phase="healthy"] .vet-state-title { color: #00834c; }
-.vet-hero[data-phase="check"] .vet-console { background: #fff8e6; border-color: #e6c46a; }
-.vet-hero[data-phase="check"] .vet-cat, .vet-hero[data-phase="check"] .vet-state-title { color: #8a5a00; }
-.vet-hero[data-phase="rework"] .vet-console { background: #fdf1f0; border-color: #e39a93; }
-.vet-hero[data-phase="rework"] .vet-cat, .vet-hero[data-phase="rework"] .vet-state-title { color: #b3261e; }
+/* The health pod: a vet's sign on top, a heartbeat monitor in the base. The cat sleeps, unlit,
+   until there is a result: then it wakes in that result's colour, in a cone if it needs rework.
+   vet.js sets data-phase on #vetHero; its own text cat stays hidden. */
+.vet-hero { --vital: #9fe5cb; }
+.vet-hero[data-phase=healthy] { --vital: #7df09b; }
+.vet-hero[data-phase=check] { --vital: #ffd84d; }
+.vet-hero[data-phase=rework] { --vital: #ff8080; }
+/* The pod gives way in a short window, so the words and Stop under it stay on the screen. */
+.pod { position: relative; isolation: isolate; width: min(80%, 320px, max(170px, (100dvh - 416px) * .69)); aspect-ratio: 400 / 580; margin: 34px auto 0; }
+.pod svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pod img { position: absolute; left: 24%; bottom: 20.2%; width: 52%; }
+.pod pre { display: none; }
+.pod :where(img, .cone, .badge path) { opacity: 0; transition: opacity .7s var(--ease); }
+.pod .p-asleep { opacity: 1; filter: brightness(.9); }
+[data-phase=healthy] .p-healthy, [data-phase=check] .p-check, [data-phase=rework] .p-rework { opacity: 1; }
+.side { fill: var(--mint-soft); }
+.plate { fill: var(--mint); }
+.air { fill: var(--vital); opacity: .15; transition: fill .7s; }
+.glass { stroke: var(--mint); stroke-width: 4; opacity: .55; }
+.shine { stroke: var(--mint); stroke-width: 9; opacity: .5; }
+.ring { stroke: var(--vital); stroke-width: 8; filter: drop-shadow(0 0 9px var(--vital)); transition: stroke .7s; }
+.cone { fill: var(--mint); }
+.cone.back { fill: var(--mint-soft); }
+.cone .seam { stroke: #9fd3bf; stroke-width: 4; }
+.sign { fill: var(--mint); stroke: var(--mint); stroke-width: 20; }
+.sign .paw { fill: var(--leaf); stroke: none; }
+.screen { fill: var(--deep); stroke: var(--deep); stroke-width: 14; }
+.trace, .beat { stroke: var(--vital); stroke-width: 4.5; transition: stroke .7s; }
+.trace { opacity: .5; }
+.beat { opacity: 0; }
+[data-phase=working] .beat { opacity: 1; stroke-dasharray: 22 78; animation: beat 1.5s linear infinite; }
+@keyframes beat { from { stroke-dashoffset: 22; } to { stroke-dashoffset: -78; } }
+:is([data-phase=healthy], [data-phase=check], [data-phase=rework]) .beat { opacity: 1; }
+.badge circle { fill: #2c6a57; transition: fill .7s; }
+:is([data-phase=healthy], [data-phase=check], [data-phase=rework]) .badge circle { fill: var(--vital); }
+.badge path { stroke: var(--ink); stroke-width: 5; }
+.badge .p-healthy { fill: var(--ink); stroke-width: 1.5; }
+[data-phase=working] .ring { transform: translateY(-190px); animation: scan 1.9s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+@keyframes scan { from { transform: translateY(0); } to { transform: translateY(-330px); } }
+:is([data-phase=healthy], [data-phase=check], [data-phase=rework]) .ring { animation: settle .9s var(--ease); }
+@keyframes settle { from { transform: translateY(-330px); opacity: 0; } }
 
-/* controls */
-.vet-controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 16px 18px; background: #f2efe7; border: 1px solid #e2ddd0; border-radius: 12px; margin: 0 0 14px; }
-.ctl { display: inline-flex; align-items: center; gap: .45rem; font-size: 14px; color: #3c443f; cursor: pointer; }
-.ctl select { font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 7px 10px; border: 1px solid #d5cfc0; border-radius: 8px; background: #fff; color: #14181b; }
-.ctl input[type="checkbox"] { accent-color: #00a35f; width: 16px; height: 16px; margin: 0; }
-.vet-parts { display: contents; }
-.vet-go { margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 14px; background: #14181b; color: #3dffa0; border: 0; border-radius: 9px; padding: 11px 20px; cursor: pointer; }
-.vet-go:hover { background: #232a26; }
-.vet-go:disabled { opacity: .45; cursor: not-allowed; }
-.vet-bar { height: 8px; background: #e6e2d6; border-radius: 999px; overflow: hidden; margin: 0 0 14px; }
-.vet-bar-fill { height: 100%; width: 0; background: #00a35f; border-radius: 999px; transition: width .3s ease; }
+:is(.exam, .vet-state, .banner):focus { outline: none; }
+.vet-hero:has(#unsupported:not([hidden])) .vet-state { display: none; }
+.vet-state { margin-top: 18px; }
+.vet-state p { text-wrap: balance; }
+.vet-state p + p { margin-top: 2px; }
+.vet-state-title { font: 400 1.9rem/1.2 var(--display); }
+.vet-bar { padding-right: var(--rest, 0%); transition: padding .3s; max-width: 520px; height: 18px; margin: 18px auto 0; border-radius: 99px; background: var(--deep); overflow: hidden; }
+.vet-bar-fill { width: 0; height: 100%; border-radius: 99px; background: var(--pink); transition: width .3s; }
+.banner { max-width: 640px; margin: 16px auto 0; padding: 14px 24px; border-radius: 22px; background: var(--deep); overflow-wrap: anywhere; }
+#stop { display: none; margin-top: 18px; }
+[data-phase=working] #stop { display: inline-flex; }
+.banner small { display: block; margin-top: 6px; font-size: .92rem; font-weight: 500; }
+.banner a { text-decoration-color: currentColor; }
+.banner .link { margin-top: 10px; }
+:is(.banner-ok, .banner-err) :focus-visible { outline-color: var(--leaf); }
+.banner-ok { background: var(--mint); color: var(--ink); }
+.banner-err { background: #ffe1e6; color: #6a0f24; font-weight: 700; }
+.btn-inline { display: flex; width: fit-content; min-height: 46px; margin: 10px auto 2px; padding: 8px 22px; font: 700 1rem var(--body); }
 
-/* status banners (vet.js sets banner-busy / banner-ok / banner-err) */
-.banner { font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.55; padding: 12px 16px; border: 1px solid #d5cfc0; border-radius: 10px; background: #fff; color: #3c443f; margin: 0 0 16px; }
-.banner b, .banner strong { color: #14181b; }
-.banner-busy { border-color: #86e6bd; }
-.banner-ok { border-color: #00a35f; background: #eefaf3; color: #1f5a3c; }
-.banner-err { border-color: #e39a93; background: #fdf1f0; color: #7a2019; }
-.banner-warn { border-color: #e6c46a; background: #fff8e6; color: #6b4a00; }
-.btn-inline { display: inline-block; margin: 8px 8px 0 0; padding: 6px 12px; font: 600 12px 'IBM Plex Mono', monospace; background: #14181b; color: #3dffa0; border: 0; border-radius: 7px; cursor: pointer; }
-.btn-inline:hover { background: #232a26; }
+.setup { max-width: 1100px; margin: 24px auto 0; }
+:is([data-phase=working], .repick, .vet-hero:has(#report:not([hidden]))) .setup { display: none; } /* the report takes the place of the choices */
+:is(#ir-note, #ir-off) { display: none; margin-top: 14px; }
+main:has([data-part=ir]:checked):has(#irTest:checked) #ir-note, main:has([data-part=ir]:checked):not(:has(#irTest:checked)) #ir-off { display: block; }
+.plug { margin-bottom: 14px; }
+.setup fieldset { min-width: 0; margin: 0 0 24px; padding: 0; border: 0; }
+.setup legend { width: 100%; padding: 0; font-weight: 800; font-size: 1.15rem; }
+.setup .btn + .fine { margin-top: 14px; }
+.vet-parts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 720px; margin: 14px auto 0; }
+.vet-parts label { display: flex; flex-wrap: wrap; align-items: center; gap: 0 9px; min-height: 46px; padding: 6px 15px 6px 12px; border-radius: 99px; background: var(--night); box-shadow: inset 0 0 0 2px #8cc9b4; font-weight: 700; cursor: pointer; }
+.vet-parts label:has(:checked) { box-shadow: inset 0 0 0 3px var(--pink); }
+.vet-parts small { font-size: .88rem; font-weight: 500; color: var(--mint-soft); }
+input[type=checkbox] { appearance: none; width: 22px; height: 22px; flex: none; margin: 0; border: 2px solid #8cc9b4; border-radius: 7px; background: var(--deep); cursor: pointer; }
+input[type=checkbox]:checked { border-color: var(--pink); background: var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2308281f' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5 5L20 6'/%3E%3C/svg%3E") center / 15px no-repeat; }
+.options label:not([for]) { display: flex; gap: 14px; padding: 8px 4px; cursor: pointer; }
+.options label input { margin-top: 2px; }
+.facts .boot { max-width: 300px; margin-top: 14px; }
+.options b { display: block; font-weight: 800; }
 
-/* report */
-.vet-report { margin-top: 4px; }
-.vet-summary { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border: 1px solid #e2ddd0; border-radius: 12px; margin-bottom: 6px; background: #fff; }
-.vet-verdict { font-weight: 800; font-size: 19px; color: #14181b; }
-.verdict-healthy { border-color: #00a35f; background: #eefaf3; } .verdict-healthy .vet-verdict { color: #00834c; }
-.verdict-check { border-color: #e6c46a; background: #fff8e6; } .verdict-check .vet-verdict { color: #8a5a00; }
-.verdict-needs-rework { border-color: #e39a93; background: #fdf1f0; } .verdict-needs-rework .vet-verdict { color: #b3261e; }
-.vet-counts { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5d6659; }
-.tag-head { display: flex; align-items: center; gap: 10px; margin: 24px 0 10px; }
-.tag-name { font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 13px; color: #00834c; white-space: nowrap; }
-.tag-rule { flex: 1; height: 1px; background: #e2ddd0; }
-.vet-row { display: flex; gap: 12px; padding: 10px 10px; border-bottom: 1px solid #ece8dd; }
-.vet-row:last-child { border-bottom: 0; }
-.vet-icon { font-family: 'IBM Plex Mono', monospace; font-weight: 700; width: 18px; flex: none; text-align: center; color: #9aa39d; }
-.vet-pass .vet-icon { color: #00a35f; } .vet-warn .vet-icon { color: #c98a00; } .vet-fail .vet-icon { color: #c62828; }
-.vet-fail { background: #fdf6f5; border-radius: 8px; } .vet-warn { background: #fffbef; border-radius: 8px; }
-.vet-body { min-width: 0; }
-.vet-title { font-weight: 600; font-size: 14px; color: #14181b; }
-.vet-detail { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5d6659; margin-top: 2px; overflow-wrap: anywhere; }
-.vet-hint { font-size: 13px; color: #2e5a44; margin-top: 5px; line-height: 1.5; }
-.vet-fail .vet-hint { color: #7a2019; } .vet-warn .vet-hint { color: #6b4a00; }
-.vet-links { margin-top: 6px; display: flex; gap: 14px; flex-wrap: wrap; }
-.vet-link { font-size: 13px; color: #00834c; font-weight: 600; }
-.vet-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-.vet-btn { font-size: 13px; padding: 9px 18px; border-radius: 8px; cursor: pointer; background-clip: padding-box; }
-button.btn-outline { background: transparent; }
-button.btn-dark { border: 2px solid #14181b; }
-.vet-foot { margin: 30px 0 56px; font-size: 13px; color: #6b756f; max-width: 78ch; line-height: 1.6; }
-.vet-foot b { color: #3c443f; }
+/* the report */
+.vet-report { max-width: 760px; margin: 28px auto 44px; padding: 30px 34px 34px; text-align: left; border-radius: var(--round); background: var(--mint); color: var(--ink); }
+.vet-report :focus-visible { outline-color: var(--leaf); }
+.vet-verdict { font: 400 2.1rem/1.2 var(--display); color: var(--leaf); }
+.vet-counts { margin-top: 4px; font-size: .97rem; color: #2d5a4c; overflow-wrap: anywhere; }
+#checks h3 { margin: 30px 0 8px; }
+#checks h4 { margin: 26px 0 6px; }
+.fold { margin-top: 30px; border-block: 2px solid #c3e8d9; }
+.fold summary { padding: 15px 2px; }
+#checks .fold h3 { margin: 0; font-size: 1.1rem; }
+.fold summary::before { background: #c22f55; }
+.fold[open] { padding-bottom: 14px; }
+.vet-row { display: flex; gap: 14px; padding: 12px 0; border-top: 2px solid #c3e8d9; }
+.vet-icon { display: grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #cfeee1; font-weight: 800; line-height: 1; }
+.vet-pass .vet-icon { background: var(--leaf); color: var(--mint); }
+.vet-warn .vet-icon { background: #ffd84d; }
+.vet-fail .vet-icon { background: #a3123a; color: #fff; }
+.vet-body { min-width: 0; line-height: 1.45; }
+.vet-title { font-weight: 700; }
+.vet-tech { margin-top: 10px; font-size: .97rem; }
+.vet-tech > p { margin: 0; color: #2d5a4c; }
+.vet-part { font-weight: 700; }
+.vet-tech :not(.vet-for) + .vet-part { margin-top: 12px; }
+.vet-body > .btn { margin-top: 12px; }
+.vet-about { margin: 0 0 4px; font-size: .97rem; color: #2d5a4c; overflow-wrap: anywhere; }
+.vet-untested .vet-icon { box-shadow: inset 0 0 0 2px var(--leaf); }
+.vet-title + p { margin-top: 2px; }
+.vet-report p a { text-decoration-color: #c22f55; }
+.vet-detail { font-size: .97rem; color: #2d5a4c; overflow-wrap: anywhere; }
+.vet-hint { margin-top: 6px; }
+.vet-warn .vet-hint { color: #6b4300; }
+.vet-fail .vet-hint { color: #8d0f32; }
+.vet-links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 6px; }
+.vet-link { font-weight: 700; }
+.vet-report a.vet-link::after { content: none; }
+.vet-next { margin-top: 28px; }
+[data-phase=healthy] .if-found, .vet-hero:not([data-phase=healthy]) .if-healthy { display: none; }
+.vet-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 
-@media (max-width: 920px) {
-  .vet-hero { grid-template-columns: 1fr; gap: 24px; padding: 40px 18px 20px; }
-  .vet-console { position: static; }
-  .vet-h1 { font-size: 40px; letter-spacing: -1.2px; }
-  .vet-wrap { padding: 0 18px; }
-  #topnav { padding: 12px 18px !important; }
+.looks { list-style: none; counter-reset: look; display: grid; grid-template-columns: 1fr 1fr; gap: 30px 72px; margin: 44px 0 0; padding: 0; }
+.looks li { counter-increment: look; display: grid; align-content: start; grid-template-columns: 2.75rem 1fr; margin: 0; }
+.looks li::before { content: counter(look); grid-row: span 2; font: 400 2.1rem/1 var(--display); color: #d9476a; }
+.looks p { margin-top: 2px; max-width: 46ch; }
+#checks-list .lead { max-width: 52ch; }
+.cannot { max-width: 52ch; margin-top: 84px; }
+.cannot h2 + p { margin-top: 14px; }
+
+@media (min-width: 1001px) { /* text and button on the left, the pod on the right, the report under both */
+  .vet-hero { display: grid; grid-template-columns: minmax(0, 540px) 1fr; grid-template-rows: auto auto auto 1fr; column-gap: 84px; padding-top: 44px; text-align: left; }
+  .vet-hero > * { grid-column: 1; }
+  .vet-hero .intro { margin-inline: 0; text-wrap: pretty; }
+  .vet-hero .notice { margin-inline: 0; }
+  .exam { grid-area: 1 / 2 / span 4; align-self: start; text-align: center; }
+  .exam .pod { width: clamp(170px, (100dvh - 416px) * .69, 350px); margin-top: 0; }
+  .vet-hero .vet-report { grid-area: 5 / 1 / auto / span 2; width: 100%; max-width: none; margin: 48px 0 20px; }
+  .vet-parts { justify-content: flex-start; margin-inline: 0; }
 }
-@media (max-width: 560px) {
-  .vet-go { margin-left: 0; width: 100%; }
-  .vet-h1 { font-size: 34px; }
+@media (min-width: 1001px) and (max-height: 760px) { .vet-hero { padding-top: 20px; } }
+@media (max-width: 1000px) {
+  /* The choices and the button come first until a check-up starts, unless this browser can't run one. */
+  .vet-hero:not(.ran, :has(#unsupported:not([hidden]))) { display: flex; flex-direction: column; }
+  .vet-hero:not(.ran, :has(#unsupported:not([hidden]))) > :is(.exam, .setup) { width: 100%; }
+  .vet-hero:not(.ran, :has(#unsupported:not([hidden]))) > .exam { order: 1; }
+}
+@media (max-width: 760px) {
+  .looks { grid-template-columns: 1fr; gap: 22px; }
+  .vet-report { padding: 24px 22px; }
+  .setup .btn { width: 100%; }
+}
+@media (forced-colors: active) {
+  .vet-bar, .banner, .vet-report, .vet-parts label, .vet-icon { border: 2px solid; }
+  .vet-bar-fill { background: Highlight; forced-color-adjust: none; }
+  input[type=checkbox] { appearance: auto; }
 }

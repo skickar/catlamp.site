@@ -75,5 +75,54 @@
   "version": "17.0.0-dev",
   "line": "newsheen",
   "model": "Newsheen Puck"
+ },
+ "2a4f0898b0ba512b74da3ef4bb8d61d7710229e0aaacbf93b058e2f665dc7bfd": {
+  "id": "newsheen-wled",
+  "name": "WLEDkitty",
+  "version": "17.0.0-dev",
+  "line": "newsheen",
+  "model": "Newsheen (ESP32-S3 Pusheen Puck)"
+ },
+ "91deb514199eb0cd205bac725dd2b455839541d95fa6de65f47db62b96942af7": {
+  "id": "newsheen-meshcore-ble",
+  "name": "MeshCore Companion (Bluetooth)",
+  "version": "1.18.0",
+  "line": "newsheen",
+  "model": "Newsheen (ESP32-S3 Pusheen Puck)"
+ },
+ "bb331f9357d9fdac06bdf106c9ca0d8537f2cdcb28edd93e9fcc6be36dd9a4f8": {
+  "id": "newsheen-meshcore-usb",
+  "name": "MeshCore Companion (USB Serial)",
+  "version": "1.18.0",
+  "line": "newsheen",
+  "model": "Newsheen (ESP32-S3 Pusheen Puck)"
+ },
+ "6562563bb86e034f33e165c86806da574dc1fe5f42cf061ee8d7493c92a1f51f": {
+  "id": "newsheen-meshcore-repeater",
+  "name": "MeshCore Repeater",
+  "version": "1.18.0",
+  "line": "newsheen",
+  "model": "Newsheen (ESP32-S3 Pusheen Puck)"
+ },
+ "902f7d807fb718544834233b665e803396e55c469f910b984ec857297cd66f01": {
+  "id": "newsheen-reticulous",
+  "name": "Reticulous",
+  "version": "0.2.2",
+  "line": "newsheen",
+  "model": "Newsheen (ESP32-S3 Pusheen Puck)"
+ },
+ "7df9b4698d3ed2dd8327821db3eb991c251bc6ee92b7afe41a226745f345f751": {
+  "id": "rgbtastic",
+  "name": "Newsheen RGBtastic",
+  "version": "1.0.1",
+  "line": "newsheen",
+  "model": "Newsheen (ESP32-S3 Pusheen Puck)"
+ },
+ "5c9037c75cce35298b71b2a82a9203fa34f4cd12dac712d2d9d6e7f745eabea3": {
+  "id": "transcript-sheen",
+  "name": "Transcript-Sheen",
+  "version": "",
+  "line": "newsheen",
+  "model": "Newsheen (ESP32-S3 Pusheen Puck)"
  }
 }

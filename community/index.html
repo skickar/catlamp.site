@@ -5,152 +5,174 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Community projects · Newsheen</title>
-<meta name="description" content="Community and unofficial firmware for the Newsheen cat-lamp puck: student builds and other open-source projects. Flash them in your browser (untested), or upload your own .bin. Not hardware-verified by Retia.">
+<meta name="description" content="Community and unofficial firmware for the Newsheen cat lamp: student builds and other open-source projects. Flash them in your browser (untested), or flash your own .bin file. Not hardware-verified by Retia.">
+<meta name="theme-color" content="#052324">
+<meta property="og:title" content="Community projects · Newsheen">
+<meta property="og:description" content="Student builds and experiments for your Sheen, flashed from your browser.">
+<meta property="og:url" content="https://catlamp.site/community/">
+<meta property="og:image" content="https://www.catlamp.site/assets/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="preload" href="../vendor/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/fonts/bagelfatone.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../vendor/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../vendor/fonts.css">
-<link rel="stylesheet" href="../styles.css">
-<script type="module" src="../vendor/esptool-init.js"></script>
+<link rel="stylesheet" href="../site.css">
+<noscript><style>.needs-js { display: none; }</style></noscript>
 </head>
 <body>
-<div style="font-family:'Archivo',sans-serif; background:#faf9f5; color:#3c443f; min-height:100vh; font-size:15px; line-height:1.65;">
+<a class="skip" href="#main">Skip to content</a>
 
-  <nav style="position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:20px; padding:14px 36px; background:rgba(250,249,245,0.94); backdrop-filter:blur(8px); border-bottom:1px solid #e2ddd0; flex-wrap:wrap;">
-    <a href="../" class="nav-word" style="font-family:'IBM Plex Mono',monospace; font-weight:600; color:#14181b; font-size:15px; text-decoration:none;">=^..^= <span style="color:#00a35f;">NEWSHEEN</span></a>
-    <div style="display:flex; gap:22px; align-items:center; flex-wrap:wrap; font-size:14px; font-weight:600; margin-left:auto;">
-      <a href="../" class="nav-link">&larr; Back to Newsheen</a>
-      <a href="../#flash" class="nav-link">Official projects</a>
-      <a href="https://github.com/skickar/catlamp.site" target="_blank" rel="noopener" class="nav-link">GitHub</a>
-    </div>
-  </nav>
-
-  <div class="content" style="margin-left:0;">
-
-  <header style="max-width:920px; margin:0 auto; padding:72px 36px 40px;">
-    <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#00a35f; margin-bottom:12px;">// community_projects</div>
-    <h1 style="margin:0 0 14px; font-size:52px; line-height:1.02; color:#14181b; font-weight:900; letter-spacing:-1.8px;">Community projects</h1>
-    <p style="margin:0 0 24px; max-width:64ch; font-size:17px;">Builds and firmware from the community: student projects, experiments, and other open-source software that runs on the Sheen's ESP32-S3. Flash them here in your browser, or upload your own <code class="chip">.bin</code>.</p>
-    <div style="background:#f7ead8; border:1px solid #c07a2a; border-left-width:4px; border-radius:10px; padding:16px 20px; max-width:64ch;">
-      <div style="font-family:'IBM Plex Mono',monospace; color:#7a4a12; font-weight:600; font-size:13px; margin-bottom:6px;">!! not hardware-verified</div>
-      <div style="font-size:14px; color:#5d4a2e;">Nothing here is tested or endorsed by Retia the way the <a href="../#flash">official projects</a> are. Community images can misbehave or fail to boot, and you'll confirm an "untested" warning before every flash. An ESP32-S3 is hard to truly brick: hold <strong>BOOT</strong> while plugging in to recover, then reflash an official build.</div>
-    </div>
-  </header>
-
-  <section style="border-top:1px solid #e2ddd0;">
-    <div style="max-width:920px; margin:0 auto; padding:56px 36px;">
-      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#00a35f; margin-bottom:10px;">// featured</div>
-      <h2 style="margin:0 0 20px; font-size:30px; color:#14181b; font-weight:800; letter-spacing:-0.8px;">Featured student build</h2>
-      <div style="background:#fff; border:1px solid #e2ddd0; border-radius:14px; padding:26px 28px; display:grid; grid-template-columns:56px 1fr; gap:20px; align-items:start;" class="grid-dl">
-        <div style="width:56px; height:56px; background:#14181b; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:26px;">🌈</div>
-        <div>
-          <div style="color:#14181b; font-weight:800; font-size:22px; letter-spacing:-0.5px;">Newsheen RGBtastic</div>
-          <div style="font-family:'IBM Plex Mono',monospace; color:#98a09a; font-size:12.5px; margin:5px 0 12px;">by <a href="https://github.com/sasquelch-digital" target="_blank" rel="noopener">sasquelch-digital</a> · Meshtastic fork · pre-release v1.0.1</div>
-          <p style="margin:0 0 14px; font-size:15px; max-width:60ch;">A Meshtastic fork that adds RGB light effects and remote control to the mesh: the 8 LEDs react to mesh activity, and you can drive them remotely from another node. Needs the optional LoRa radio (Wio-SX1262) fitted; attach a 915&nbsp;MHz antenna before transmitting.</p>
-          <div style="display:flex; gap:16px; flex-wrap:wrap; font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600;">
-            <a href="#flasher">↓ flash it below</a>
-            <a href="https://github.com/sasquelch-digital/Newsheen-RGBtastic" target="_blank" rel="noopener" class="link-dim">[source ↗]</a>
-            <a href="https://github.com/sasquelch-digital/Newsheen-RGBtastic/releases/tag/newsheen-v1.0.1" target="_blank" rel="noopener" class="link-dim">[release ↗]</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="flasher" style="border-top:1px solid #e2ddd0; background:#f2efe7;">
-    <div style="max-width:920px; margin:0 auto; padding:56px 36px;">
-      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#d6008f; margin-bottom:10px;">// community_flasher</div>
-      <h2 style="margin:0 0 12px; font-size:30px; color:#14181b; font-weight:800; letter-spacing:-0.8px;">Flash a community image</h2>
-      <p style="margin:0 0 28px; max-width:64ch; font-size:16px;">Pick a community image, or upload your own <code class="chip">.bin</code>. Every flash shows an <strong style="color:#d6008f;">untested</strong> confirmation first. Hosted images are pinned to a hash the flasher checks before writing.</p>
-      <div style="display:grid; grid-template-columns:1fr 1.1fr; gap:36px; align-items:start;" class="grid-2col">
-        <div style="display:grid; gap:18px;">
-          <label style="display:grid; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#98a09a;">community image
-            <select id="c-select" style="background:#fff; color:#14181b; border:1px solid #d5cfc0; border-radius:9px; padding:12px 14px; font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:600;"></select>
-          </label>
-          <div id="c-desc" style="font-size:14px;">loading…</div>
-          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;">
-            <button id="c-flash" class="btn-dark" style="border:none; font-size:14px; padding:15px 26px; border-radius:10px; cursor:pointer;">[ CONNECT &amp; FLASH ]</button>
-            <button id="c-local" class="btn-outline" style="background:transparent; font-size:14px; padding:13px 22px; border-radius:10px; cursor:pointer;">[ FLASH CUSTOM .BIN ]</button>
-            <input type="file" accept=".bin" id="c-file" style="display:none;">
-          </div>
-          <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#98a09a; line-height:1.7;">stuck? hold the <span style="color:#14181b; font-weight:600;">BOOT</span> button while you plug in USB, then release: that forces download mode. hit CONNECT again.<br>if an image misbehaves, recover and flash an <a href="../#flash">official build</a>.</div>
-        </div>
-        <div style="border-radius:14px; background:#0c1310; box-shadow:0 20px 50px -18px rgba(20,24,27,0.4); overflow:hidden;">
-          <div style="display:flex; align-items:center; gap:8px; padding:10px 16px; border-bottom:1px solid #1c2a24; font-family:'IBM Plex Mono',monospace; font-size:12px; color:#5a7a68;">
-            <span style="width:9px; height:9px; border-radius:50%; background:#ff5566;"></span>
-            <span style="width:9px; height:9px; border-radius:50%; background:#ffb454;"></span>
-            <span style="width:9px; height:9px; border-radius:50%; background:#3dffa0;"></span>
-            <span style="margin-left:8px;">community_flasher</span>
-            <span id="c-progress" style="margin-left:auto; color:#3dffa0;"></span>
-          </div>
-          <div style="position:relative;">
-            <pre id="c-log" style="margin:0; padding:16px 18px; height:340px; overflow:auto; font-family:'IBM Plex Mono',monospace; font-size:12.5px; line-height:1.65; color:#8fb8a3; white-space:pre-wrap; word-break:break-word;">// community flasher idle: pick an image (or your own .bin), plug the Sheen in, hit CONNECT
-// these images are UNTESTED and UNVERIFIED. read the banner above.</pre>
-            <div style="position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section style="border-top:1px solid #e2ddd0;">
-    <div style="max-width:920px; margin:0 auto; padding:56px 36px;">
-      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#00a35f; margin-bottom:10px;">// other_firmware</div>
-      <h2 style="margin:0 0 12px; font-size:30px; color:#14181b; font-weight:800; letter-spacing:-0.8px;">Run other open-source firmware</h2>
-      <p style="margin:0 0 28px; max-width:64ch; font-size:16px;">The Sheen's brain is a standard <strong>ESP32-S3 (DevKitC-1, N16)</strong>, so plenty of general-purpose ESP32 firmware runs on it. These aren't tuned for the Sheen out of the box: you'll usually set the LED pin to <code class="chip">GPIO 16</code> (8 WS2812B), and the sensor header / radio pins yourself.</p>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;" class="grid-2col">
-        <div style="background:#fff; border:1px solid #e2ddd0; border-radius:12px; padding:22px 24px;">
-          <div style="font-weight:800; font-size:17px; color:#14181b; margin-bottom:6px;">WLED (upstream)</div>
-          <p style="margin:0 0 10px; font-size:14px;">The original project WLEDkitty is built on. Flash the stock release, then set the LED output to GPIO&nbsp;16.</p>
-          <a href="https://install.wled.me" target="_blank" rel="noopener" style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600;">install.wled.me ↗</a>
-        </div>
-        <div style="background:#fff; border:1px solid #e2ddd0; border-radius:12px; padding:22px 24px;">
-          <div style="font-weight:800; font-size:17px; color:#14181b; margin-bottom:6px;">ESPHome</div>
-          <p style="margin:0 0 10px; font-size:14px;">Wire the Sheen into Home Assistant as a light or sensor node with a YAML config.</p>
-          <a href="https://web.esphome.io" target="_blank" rel="noopener" style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600;">web.esphome.io ↗</a>
-        </div>
-        <div style="background:#fff; border:1px solid #e2ddd0; border-radius:12px; padding:22px 24px;">
-          <div style="font-weight:800; font-size:17px; color:#14181b; margin-bottom:6px;">Tasmota (ESP32)</div>
-          <p style="margin:0 0 10px; font-size:14px;">Lightweight smart-home firmware with a web UI and addressable-LED support.</p>
-          <a href="https://tasmota.github.io/install/" target="_blank" rel="noopener" style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600;">tasmota install ↗</a>
-        </div>
-        <div style="background:#fff; border:1px solid #e2ddd0; border-radius:12px; padding:22px 24px;">
-          <div style="font-weight:800; font-size:17px; color:#14181b; margin-bottom:6px;">CircuitPython</div>
-          <p style="margin:0 0 10px; font-size:14px;">Code the Sheen in Python. The Newsheen build is on the <a href="../#flash">official list</a>; upstream boards and libraries live at Adafruit.</p>
-          <a href="https://circuitpython.org/board/espressif_esp32s3_devkitc_1_n16r8/" target="_blank" rel="noopener" style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600;">circuitpython.org ↗</a>
-        </div>
-        <div style="background:#fff; border:1px solid #e2ddd0; border-radius:12px; padding:22px 24px;">
-          <div style="font-weight:800; font-size:17px; color:#14181b; margin-bottom:6px;">Matter smart light</div>
-          <p style="margin:0 0 10px; font-size:14px;">Turn the Sheen into a Matter light and add it to Apple Home, Google Home, Alexa, or Home Assistant. There's a ready <code class="chip">newsheen-matter-light</code> build in the Newsheen release. Matter runs over Wi-Fi here: the ESP32-S3 has no Thread radio.</p>
-          <a href="https://github.com/RetiaLLC/Newsheen/releases/tag/v1.0.0" target="_blank" rel="noopener" style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600;">newsheen-matter-light ↗</a>
-        </div>
-      </div>
-      <div style="margin-top:18px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#98a09a;">// pinout for configuring these: LEDs GPIO 16 · button GPIO 17 · IR GPIO 4 · I²C 35/36 · I²S 37/38/39 · see <a href="../#hardware">Hardware</a></div>
-    </div>
-  </section>
-
-  <section style="border-top:1px solid #e2ddd0; background:#f2efe7;">
-    <div style="max-width:920px; margin:0 auto; padding:56px 36px 72px;">
-      <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#00a35f; margin-bottom:10px;">// contribute</div>
-      <h2 style="margin:0 0 12px; font-size:30px; color:#14181b; font-weight:800; letter-spacing:-0.8px;">Share your project</h2>
-      <p style="margin:0 0 20px; max-width:64ch; font-size:16px;">Made a firmware, a mod, a lesson, or a build guide for the Sheen? Send it in and we'll add it to the flasher. Open an issue or a pull request on the site repo with your <code class="chip">.factory.bin</code> (or a release link), a short description, and your name.</p>
-      <div style="display:flex; gap:12px; flex-wrap:wrap;">
-        <a href="https://github.com/skickar/catlamp.site/issues/new" target="_blank" rel="noopener" class="btn-dark" style="display:inline-block; font-size:14px; padding:13px 22px; border-radius:10px; text-decoration:none;">[ submit your build ]</a>
-        <a href="https://github.com/skickar/catlamp.site" target="_blank" rel="noopener" class="btn-outline" style="display:inline-block; background:transparent; font-size:14px; padding:12px 20px; border-radius:10px; text-decoration:none;">[ the site repo ↗ ]</a>
-      </div>
-    </div>
-  </section>
-
-  <footer style="border-top:1px solid #e2ddd0; background:#14181b;">
-    <div style="max-width:920px; margin:0 auto; padding:40px 36px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:#5a655f; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-      <span># the Newsheen, <a href="../" class="link-static">catlamp.site</a> · community shelf<br># unofficial builds; flash at your own risk</span>
-      <span>$ echo "make something weird" &amp;&amp; exit 0</span>
-    </div>
-  </footer>
-
+<nav class="nav" aria-label="Main">
+  <a class="logo" href="../"><span aria-hidden="true">=^..^=</span> Newsheen</a>
+  <div class="nav-links">
+    <a href="../#flash">Firmware</a>
+    <a href="../#hardware">Hardware</a>
+    <a href="../community/" aria-current="page">Community</a>
+    <a href="../vet/">Diagnose<span class="wide"> my cat</span></a>
   </div>
-</div>
+  <a class="btn small ghost" href="https://retia.io" target="_blank" rel="noopener">Get a Sheen</a>
+</nav>
+
+<main id="main">
+
+<header class="hero page beside">
+  <div>
+    <h1>What the cool cats built</h1>
+    <p class="intro">Community projects for your Sheen: student builds, experiments and other open-source software that runs on the Sheen. Flash them from your browser<span class="needs-js">, or <a href="#own">flash your own .bin file</a></span>.</p>
+    <p class="notice" id="no-serial" hidden><strong>This browser can't flash a Sheen.</strong> Open this page in Chrome, Edge or a recent Firefox on a computer. You can still look around.</p>
+    <noscript><p class="notice"><strong>The projects and the flasher need JavaScript.</strong> Turn it on and reload the page.</p></noscript>
+    <div class="actions">
+      <a class="btn needs-js" href="#projects">See the projects</a>
+      <a class="btn ghost" href="#share">Share yours</a>
+    </div>
+  </div>
+  <span class="pic pal" aria-hidden="true"><img src="../assets/cats/purple.webp" width="640" height="835" alt=""><svg viewBox="0 0 300 392"><use href="../assets/cats/outfits.svg#shades"/></svg></span>
+</header>
+
+<section class="hill needs-js" id="projects">
+  <div class="wrap">
+    <h2>Pick a project</h2>
+    <p class="heads-up"><strong>Untested.</strong> Nothing here, Retia's own experiments included, is tested or endorsed the way the <a href="../#flash">official firmware</a> is. Community builds can misbehave or fail to boot, so you confirm an "untested" warning before every flash. <a class="nw" href="#recover">How to recover</a></p>
+    <p class="sr" id="say" role="status"></p>
+    <div id="list" class="projects" tabindex="-1" aria-busy="true"><p class="lead">Loading the projects…</p></div>
+
+    <div class="pick own" id="own">
+      <h2>Got your own build?</h2>
+      <p class="lead">Flash any complete ESP32-S3 build from your computer. Choose the file that ends in <code>.factory.bin</code>. It's written as it is, so you get the same "untested" warning. It replaces the current firmware, and maybe saved settings like Wi-Fi.</p>
+      <p class="fine" id="own-plug"></p>
+      <div class="flash-row"><button class="btn ghost" id="btn-local" type="button">Flash a .bin file</button><input type="file" accept=".bin" id="c-file" hidden></div>
+    </div>
+
+    <div class="more">
+      <details id="stuck"><summary>If it won't flash or misbehaves</summary><div class="help">
+        <figure class="boot">
+          <img src="../assets/photo-boot-button.webp" width="1000" height="817" loading="lazy" alt="The BOOT button on the Newsheen board, circled in pink, beside the 16 NEOPIXEL label">
+          <figcaption>The BOOT button is marked 00_BOOT.</figcaption>
+        </figure>
+        <div>
+          <h3>It won't flash</h3>
+          <ul>
+            <li><strong>Hold the BOOT button while you plug in USB, then let go.</strong> That forces download mode. Then press Flash again.</li>
+            <li><strong>Close anything else that uses the port,</strong> like another serial monitor. Only one app can talk to your Sheen at a time.</li>
+            <li><strong>Swap the cable or the USB port.</strong> Some USB-C cables only charge.</li>
+            <li><strong>Just soldered something?</strong> <a href="../vet/">Diagnose my cat</a> checks the pins and soldering from your browser and writes nothing.</li>
+          </ul>
+          <h3 id="recover">It misbehaves afterwards</h3>
+          <p>An ESP32-S3 is hard to truly break. Hold BOOT while you plug in USB, then flash an <a href="../#flash">official firmware</a>.</p>
+        </div>
+      </div></details>
+      <details><summary>Flashing log</summary><div><p>Files hosted here are checked against their published hash before they're written.</p><pre id="console-log" role="region" tabindex="0" aria-label="Flashing log">Nothing yet.</pre></div></details>
+    </div>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="working" id="flash-busy" tabindex="-1">
+      <p class="now-line"><span id="flash-status" role="status"></span> <span id="flash-pct" aria-hidden="true"></span></p>
+      <progress id="flash-progress" max="100" aria-label="Writing firmware"></progress>
+      <p class="fine">Keep your Sheen plugged in and this tab open.</p>
+      <button class="btn small ghost" id="flash-stop" type="button" hidden>Stop</button>
+    </div>
+    <div class="notice bad" id="flash-error" role="alert"></div>
+    <div class="done" id="done" tabindex="-1">
+      <h3 id="done-title"></h3>
+      <ol id="done-next"></ol>
+      <p>Lamp dark or misbehaving? This build may not fit your Sheen. Hold BOOT while you plug in USB, then flash an <a href="../#flash">official firmware</a>.</p>
+      <button class="btn small" id="done-again" type="button">Back to the project</button>
+    </div>
+  </div>
+</section>
+
+<section class="day" id="other">
+  <div class="wrap">
+    <h2 class="big">More firmware to adopt</h2>
+    <p class="lead">The Sheen has a standard ESP32-S3 inside, with 16&nbsp;MB flash and 2&nbsp;MB PSRAM (N16R2), so plenty of general-purpose ESP32 firmware runs on it. Most of it isn't set up for the Sheen, so you'll usually enter the pins yourself. If it asks which board you have, pick ESP32-S3-DevKitC-1.</p>
+    <div class="other">
+      <ul class="files">
+        <li><a href="https://install.wled.me" target="_blank" rel="noopener">WLED (upstream)</a>The original project WLEDkitty is built on. Flash the stock release, then set the LED output to GPIO&nbsp;16.</li>
+        <li><a href="https://web.esphome.io" target="_blank" rel="noopener">ESPHome</a>Adds the Sheen to Home Assistant as a light or sensor node, with a YAML config.</li>
+        <li><a href="https://tasmota.github.io/install/" target="_blank" rel="noopener">Tasmota (ESP32)</a>Lightweight smart-home firmware with a web page to control it and support for addressable LEDs.</li>
+        <li><a href="https://circuitpython.org" target="_blank" rel="noopener">CircuitPython</a>Code the Sheen in Python. The Newsheen build is on the <a class="in" href="../#flash">official list</a>; upstream boards and libraries are at Adafruit. Skip builds made for N16R8: that's a different chip.</li>
+        <li><a href="https://github.com/RetiaLLC/Newsheen/releases/tag/v1.0.0" target="_blank" rel="noopener">Matter smart light</a>Turns the Sheen into a Matter light for Apple Home, Google Home, Alexa or Home Assistant. The Newsheen release has a ready <code>newsheen-matter-light</code> build. Matter runs over Wi-Fi here, because the ESP32-S3 has no Thread radio.</li>
+      </ul>
+      <table>
+        <caption>Pins to enter</caption>
+        <thead class="sr"><tr><th scope="col">Part</th><th scope="col">Pin</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">LEDs, 8 × WS2812B</th><td>GPIO&nbsp;16</td></tr>
+          <tr><th scope="row">Button</th><td>GPIO&nbsp;17</td></tr>
+          <tr><th scope="row">IR receiver</th><td>GPIO&nbsp;4</td></tr>
+          <tr><th scope="row">I²C</th><td>SDA 35, SCL 36</td></tr>
+          <tr><th scope="row">I²S</th><td>WS 37, SCK 38, SD 39</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The radio pins and the rest are in <a href="../#hardware">Hardware</a>.</p>
+  </div>
+</section>
+
+<section class="night" id="share">
+  <div class="wrap share">
+    <svg class="yours" viewBox="-6 -6 312 404" aria-hidden="true"><use href="../assets/cats/outfits.svg#yours"/></svg>
+    <div>
+      <h2 class="big">Your cat goes here</h2>
+      <p class="lead">Made a firmware, a mod, a lesson or a build guide for the Sheen? Send it in and we'll add it to this page. Open an issue or a pull request on the site's repo, which takes a GitHub account, with:</p>
+      <ul>
+        <li>your <code>.factory.bin</code>, or a link to a release</li>
+        <li>a short description</li>
+        <li>your name</li>
+      </ul>
+      <div class="actions">
+        <a class="btn" href="https://github.com/skickar/catlamp.site/issues/new?title=Community%20build%3A%20&amp;body=%2A%2AName%20of%20the%20build%3A%2A%2A%0A%0A%2A%2AWhat%20it%20does%3A%2A%2A%0A%0A%2A%2AThe%20.factory.bin%2C%20or%20a%20link%20to%20a%20release%3A%2A%2A%0A%0A%2A%2AParts%20it%20needs%3A%2A%2A%0A%0A%2A%2AYour%20name%3A%2A%2A%0A" target="_blank" rel="noopener">Submit your build</a>
+        <a class="btn ghost" href="https://github.com/skickar/catlamp.site" target="_blank" rel="noopener">The site's repo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Community projects for the Newsheen, <a href="../">catlamp.site</a>. Unofficial builds: flash at your own risk.</p>
+    <p><code>$ echo "make something weird" &amp;&amp; exit 0</code></p>
+  </div>
+</footer>
+
+<dialog id="ask" aria-labelledby="ask-title" aria-describedby="ask-lead ask-items ask-warn">
+  <form method="dialog">
+    <h2 id="ask-title"></h2>
+    <p id="ask-lead"></p>
+    <ul id="ask-items"></ul>
+    <p id="ask-warn"></p>
+    <div class="ask-actions">
+      <button class="btn small ghost" value="no" autofocus>Cancel</button>
+      <button class="btn small" value="yes" id="ask-ok"></button>
+    </div>
+  </form>
+</dialog>
+<script src="../flasher.js"></script>
 <script src="community.js"></script>
 </body>
 </html>
